@@ -26,10 +26,10 @@ The local test page shows a small inbox with fictional messages. Chrome loads th
 4. Open Terminal and go to the project folder:
 
    ```bash
-   cd "/path/to/CS-465-Security-Project"
+   cd "/path/to/project_folder"
    ```
 
-   Replace `/path/to/CS-465-Security-Project` with the folder where you saved the project.
+   Replace `/path/to/project_folder` with the folder where you saved the project.
 
 5. Start a server bound to your own computer:
 
