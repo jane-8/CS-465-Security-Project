@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Set up trusted help</title>
+    <link rel="stylesheet" href="setup.css">
+  </head>
+  <body>
+    <main class="setup-page">
+      <header class="page-header">
+        <p class="eyebrow">Email Link Warning</p>
+        <h1>Set up trusted help</h1>
+        <p class="intro">Sit together to choose who can help review a concerning email and what details to include.</p>
+      </header>
+
+      <div class="prototype-note" role="note">
+        <strong>Prototype privacy note</strong>
+        <p>These settings are saved in this browser. This prototype does not send email or contact anyone.</p>
+      </div>
+
+      <form id="setup-form">
+        <section class="setup-section" aria-labelledby="contacts-title">
+          <div class="section-heading">
+            <h2 id="contacts-title">Trusted people</h2>
+            <p>Add a person who has agreed to help. Choose who the extension should suggest first.</p>
+          </div>
+
+          <div id="contacts-list" class="contacts-list" aria-live="polite"></div>
+          <p id="empty-contacts" class="empty-state">No trusted people added yet.</p>
+
+          <fieldset class="contact-entry">
+            <legend>Add a trusted person</legend>
+            <div class="entry-fields">
+              <label>
+                <span>Name</span>
+                <input id="contact-name" name="contact-name" autocomplete="name" maxlength="80" placeholder="For example, Sam">
+              </label>
+              <label>
+                <span>Email address</span>
+                <input id="contact-email" name="contact-email" type="email" autocomplete="email" maxlength="254" placeholder="sam@example.com">
+              </label>
+            </div>
+            <button id="add-contact" class="secondary-button" type="button">Add person</button>
+            <p id="contact-error" class="field-error" role="alert" hidden></p>
+          </fieldset>
+        </section>
+
+        <section class="setup-section" aria-labelledby="sharing-title">
+          <div class="section-heading">
+            <h2 id="sharing-title">Details to include when asking for help</h2>
+            <p>These are selected by default in the review preview. The parent can uncheck details before adding a request.</p>
+          </div>
+
+          <div class="sharing-options">
+            <label class="check-row">
+              <input type="checkbox" name="share-sender" data-share-key="sender">
+              <span><strong>Sender</strong><small>The name and email address shown in the message</small></span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" name="share-subject" data-share-key="subject">
+              <span><strong>Subject</strong><small>The email subject line</small></span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" name="share-excerpt" data-share-key="excerpt">
+              <span><strong>Message excerpt</strong><small>A short part of the email near the link</small></span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" name="share-link" data-share-key="link">
+              <span><strong>Link details</strong><small>The link text and the address it would open</small></span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" name="share-reasons" data-share-key="reasons">
+              <span><strong>Why it was flagged</strong><small>The plain-language clues shown by the extension</small></span>
+            </label>
+          </div>
+        </section>
+
+        <div class="form-actions">
+          <button class="save-button" type="submit">Save setup</button>
+          <p id="save-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <footer>
+        <p>Later versions can connect email systems through separate adapters. This setup stores preferences independently from the local fake inbox.</p>
+      </footer>
+    </main>
+    <script src="../shared/settings.js"></script>
+    <script src="setup.js"></script>
+  </body>
+</html>

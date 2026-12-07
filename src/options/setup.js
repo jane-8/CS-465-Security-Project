@@ -1,0 +1,147 @@
+const { readSettings, writeSettings } = EmailLinkWarningSettings;
+const form = document.querySelector("#setup-form");
+const contactsList = document.querySelector("#contacts-list");
+const emptyContacts = document.querySelector("#empty-contacts");
+const nameInput = document.querySelector("#contact-name");
+const emailInput = document.querySelector("#contact-email");
+const contactError = document.querySelector("#contact-error");
+const saveStatus = document.querySelector("#save-status");
+let settings = EmailLinkWarningSettings.normalizeSettings();
+
+function createId() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+  return `contact-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function renderContacts() {
+  contactsList.replaceChildren();
+  emptyContacts.hidden = settings.trustedContacts.length > 0;
+
+  settings.trustedContacts.forEach((contact) => {
+    const card = document.createElement("div");
+    card.className = "contact-card";
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "primary-contact";
+    radio.id = `primary-${contact.id}`;
+    radio.value = contact.id;
+    radio.checked = settings.primaryContactId === contact.id;
+    radio.setAttribute("aria-label", `Suggest ${contact.name} first`);
+
+    const label = document.createElement("label");
+    label.htmlFor = radio.id;
+    const contactName = document.createElement("span");
+    contactName.className = "contact-name";
+    contactName.textContent = contact.name;
+    const contactEmail = document.createElement("span");
+    contactEmail.className = "contact-email";
+    contactEmail.textContent = contact.email;
+    label.append(contactName, contactEmail);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-button";
+    remove.dataset.removeContact = contact.id;
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", `Remove ${contact.name}`);
+
+    card.append(radio, label, remove);
+    contactsList.append(card);
+  });
+}
+
+function showContactError(message) {
+  contactError.textContent = message;
+  contactError.hidden = !message;
+}
+
+document.querySelector("#add-contact").addEventListener("click", () => {
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim();
+  if (!name || !email || !emailInput.validity.valid) {
+    showContactError("Enter the person's name and a valid email address.");
+    (!name ? nameInput : emailInput).focus();
+    return;
+  }
+
+  const duplicate = settings.trustedContacts.some(
+    (contact) => contact.email.toLowerCase() === email.toLowerCase(),
+  );
+  if (duplicate) {
+    showContactError("That email address is already in the trusted people list.");
+    emailInput.focus();
+    return;
+  }
+
+  const contact = { id: createId(), name, email };
+  settings.trustedContacts.push(contact);
+  if (!settings.primaryContactId) settings.primaryContactId = contact.id;
+  nameInput.value = "";
+  emailInput.value = "";
+  showContactError("");
+  saveStatus.textContent = "Person added. Save setup to keep this change.";
+  renderContacts();
+  document.querySelector(`#primary-${CSS.escape(contact.id)}`).focus();
+});
+
+contactsList.addEventListener("change", (event) => {
+  if (event.target.matches('input[name="primary-contact"]')) {
+    settings.primaryContactId = event.target.value;
+  }
+});
+
+contactsList.addEventListener("click", (event) => {
+  const removeButton = event.target.closest("[data-remove-contact]");
+  if (!removeButton) return;
+  const removedId = removeButton.dataset.removeContact;
+  settings.trustedContacts = settings.trustedContacts.filter((contact) => contact.id !== removedId);
+  if (settings.primaryContactId === removedId) {
+    settings.primaryContactId = settings.trustedContacts[0]?.id || "";
+  }
+  saveStatus.textContent = "Person removed. Save setup to keep this change.";
+  renderContacts();
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (nameInput.value.trim() || emailInput.value.trim()) {
+    showContactError("Choose Add person before saving this contact.");
+    (!nameInput.value.trim() ? nameInput : emailInput).focus();
+    return;
+  }
+  settings.shareDefaults = Object.fromEntries(
+    [...document.querySelectorAll("[data-share-key]")].map((input) => [
+      input.dataset.shareKey,
+      input.checked,
+    ]),
+  );
+  settings = EmailLinkWarningSettings.normalizeSettings(settings);
+
+  try {
+    settings = await writeSettings(settings);
+    renderContacts();
+    saveStatus.textContent = settings.primaryContactId
+      ? "Setup saved in this browser. The selected trusted person will be suggested when asking for help."
+      : "Setup saved. Add a trusted person before using the ask-for-help option.";
+  } catch {
+    saveStatus.textContent = "Settings could not be saved. Please try again.";
+  }
+});
+
+async function loadSetup() {
+  try {
+    settings = await readSettings();
+    renderContacts();
+    document.querySelectorAll("[data-share-key]").forEach((input) => {
+      input.checked = settings.shareDefaults[input.dataset.shareKey];
+    });
+    saveStatus.textContent = settings.trustedContacts.length
+      ? "Current setup loaded."
+      : "Add a trusted person to get started.";
+  } catch {
+    saveStatus.textContent = "Settings could not be loaded. Try reloading this page.";
+  }
+}
+
+loadSetup();

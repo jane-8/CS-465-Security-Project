@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Email Link Warning</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <h1>Email Link Warning</h1>
+      <label class="toggle-row" for="enabled">
+        <span>Warn about suspicious links</span>
+        <input id="enabled" type="checkbox">
+      </label>
+      <p id="status" role="status">Loading settings…</p>
+      <p id="trusted-status" class="trusted-status"></p>
+      <button id="open-setup" type="button">Set up trusted help</button>
+      <p class="note">Warnings are based on basic link checks and are not a guarantee that a link is safe.</p>
+    </main>
+    <script src="../shared/settings.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Local demo inbox</title>
+    <meta name="demo-known-contacts" content="hello@garden-club.example,morgan@example.test">
+    <style>
+      :root {
+        color: #202124;
+        background: #f5f7fa;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      .demo-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 22px;
+        border-bottom: 1px solid #d0d5dd;
+        background: #fff;
+      }
+
+      .demo-header h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+
+      .demo-label {
+        margin-left: auto;
+        color: #475467;
+        font-size: 13px;
+      }
+
+      .mail-layout {
+        display: grid;
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: 20px;
+        max-width: 1100px;
+        margin: 24px auto;
+        padding: 0 20px;
+      }
+
+      .message-list,
+      .message-reader {
+        overflow: hidden;
+        border: 1px solid #d0d5dd;
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .list-heading {
+        margin: 0;
+        padding: 16px;
+        border-bottom: 1px solid #eaecf0;
+        font-size: 16px;
+      }
+
+      .message-list button {
+        display: block;
+        width: 100%;
+        padding: 14px 16px;
+        border: 0;
+        border-bottom: 1px solid #eaecf0;
+        background: #fff;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .message-list button:hover,
+      .message-list button[aria-current="true"] {
+        background: #eef4ff;
+      }
+
+      .message-list button:focus-visible,
+      .demo-link:focus-visible {
+        outline: 3px solid #155eef;
+        outline-offset: -3px;
+      }
+
+      .message-sender,
+      .message-subject,
+      .message-preview {
+        display: block;
+      }
+
+      .message-sender {
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+
+      .message-subject {
+        margin-bottom: 4px;
+      }
+
+      .message-preview {
+        color: #667085;
+        font-size: 13px;
+      }
+
+      .message-reader {
+        min-height: 390px;
+      }
+
+      .message-content {
+        padding: 24px;
+      }
+
+      .message-content h2 {
+        margin: 0 0 14px;
+        font-size: 22px;
+      }
+
+      .message-meta {
+        margin-bottom: 24px;
+        color: #475467;
+        font-size: 14px;
+      }
+
+      .message-body {
+        max-width: 650px;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+
+      .message-body p {
+        margin: 0 0 14px;
+      }
+
+      .demo-link {
+        color: #155eef;
+      }
+
+      .demo-note {
+        max-width: 1100px;
+        margin: 0 auto 24px;
+        padding: 0 20px;
+        color: #667085;
+        font-size: 13px;
+      }
+
+      .demo-review-queue {
+        max-width: 1060px;
+        margin: 0 auto 32px;
+        padding: 20px;
+        border: 1px solid #d0d5dd;
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .demo-review-queue h2 {
+        margin: 0 0 8px;
+        font-size: 19px;
+      }
+
+      .queue-empty {
+        margin: 0;
+        color: #667085;
+      }
+
+      .queue-card {
+        margin-top: 14px;
+        padding: 16px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        background: #f9fafb;
+      }
+
+      .queue-card-pending {
+        border-color: #e3c98f;
+        background: #fffaf0;
+      }
+
+      .queue-card-reviewed {
+        border-color: #a9c9b0;
+        background: #f1f8f3;
+      }
+
+      .queue-card h3 {
+        margin: 0 0 4px;
+        font-size: 16px;
+      }
+
+      .queue-status {
+        width: fit-content;
+        margin: 0 0 12px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 13px;
+      }
+
+      .queue-card-pending .queue-status {
+        background: #f8edcf;
+        color: #6b4b0f;
+      }
+
+      .queue-card-reviewed .queue-status {
+        background: #dceee0;
+        color: #28583b;
+      }
+
+      .queue-review {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #d0d5dd;
+      }
+
+      .queue-review h4 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+
+      .queue-suggestion-label {
+        display: block;
+        margin: 14px 0 6px;
+        font-weight: 700;
+      }
+
+      .queue-suggestion {
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-inline-start: 4px solid #5b8580;
+        border-radius: 6px;
+        background: #edf5f4;
+      }
+
+      .queue-suggestion h4 {
+        margin-bottom: 6px;
+        color: #24494d;
+      }
+
+      .queue-suggestion .queue-field {
+        margin-top: 0;
+      }
+
+      .queue-suggestion .queue-suggestion-label {
+        margin-top: 0;
+      }
+
+      .queue-suggestion-input {
+        display: block;
+        width: 100%;
+        min-height: 84px;
+        padding: 10px;
+        border: 1px solid #98a2b3;
+        border-radius: 6px;
+        color: #202124;
+        font: 14px/1.5 Arial, sans-serif;
+        resize: vertical;
+      }
+
+      .queue-review-note {
+        margin: 12px 0 0;
+        color: #667085;
+        font-size: 13px;
+      }
+
+      .queue-action {
+        min-height: 42px;
+        margin-top: 8px;
+        padding: 8px 12px;
+        border: 1px solid #2f5d62;
+        border-radius: 6px;
+        background: #fff;
+        color: #24494d;
+        font: 600 14px Arial, sans-serif;
+        cursor: pointer;
+      }
+
+      .queue-action-primary {
+        background: #2f5d62;
+        color: #fff;
+      }
+
+      .queue-action:focus-visible,
+      .queue-suggestion-input:focus-visible {
+        outline: 3px solid #155eef;
+        outline-offset: 2px;
+      }
+
+      .queue-field {
+        margin: 10px 0 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .queue-field strong {
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .queue-clear {
+        min-height: 40px;
+        margin-top: 14px;
+        padding: 8px 12px;
+        border: 1px solid #98a2b3;
+        border-radius: 6px;
+        background: #fff;
+        color: #344054;
+        font: 600 14px Arial, sans-serif;
+        cursor: pointer;
+      }
+
+      .queue-clear:focus-visible {
+        outline: 3px solid #101828;
+        outline-offset: 2px;
+      }
+
+      @media (max-width: 700px) {
+        .mail-layout {
+          grid-template-columns: 1fr;
+          margin-top: 12px;
+        }
+
+        .message-list {
+          max-height: 250px;
+          overflow-y: auto;
+        }
+
+        .demo-label {
+          max-width: 150px;
+          text-align: right;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="demo-header">
+      <h1>Mail</h1>
+      <span class="demo-label">Local demo inbox · made-up messages only</span>
+    </header>
+
+    <main class="mail-layout">
+      <section class="message-list" aria-labelledby="inbox-title">
+        <h2 class="list-heading" id="inbox-title">Inbox</h2>
+        <button type="button" data-message="package" aria-current="true">
+          <span class="message-sender">Northstar Parcel</span>
+          <span class="message-subject">Your package is delayed</span>
+          <span class="message-preview">Please check the delivery details…</span>
+        </button>
+        <button type="button" data-message="garden" aria-current="false">
+          <span class="message-sender">Riverside Garden Club</span>
+          <span class="message-subject">Saturday's planting day</span>
+          <span class="message-preview">We hope you can join us…</span>
+        </button>
+        <button type="button" data-message="receipt" aria-current="false">
+          <span class="message-sender">Morgan Lee</span>
+          <span class="message-subject">Lunch receipt</span>
+          <span class="message-preview">Here's the receipt from today…</span>
+        </button>
+        <button type="button" data-message="garden-mismatch" aria-current="false">
+          <span class="message-sender">Riverside Garden Club</span>
+          <span class="message-subject">Updated garden schedule</span>
+          <span class="message-preview">The schedule has been updated…</span>
+        </button>
+        <button type="button" data-message="receipt-ip" aria-current="false">
+          <span class="message-sender">Morgan Lee</span>
+          <span class="message-subject">Shared receipt file</span>
+          <span class="message-preview">I put the receipt here…</span>
+        </button>
+        <button type="button" data-message="document-login" aria-current="false">
+          <span class="message-sender">Riverside Garden Club</span>
+          <span class="message-subject">Shared garden document</span>
+          <span class="message-preview">Here is the document…</span>
+        </button>
+      </section>
+
+      <article class="message-reader" aria-live="polite" data-demo-email data-sender-email="updates@northstar-parcel.example">
+        <div class="message-content">
+          <h2 id="message-subject">Your package is delayed</h2>
+          <div class="message-meta" id="message-meta">From Northstar Parcel &lt;updates@northstar-parcel.example&gt;</div>
+          <div class="message-body" id="message-body">
+            <p>Hello,</p>
+            <p>Your package is delayed. Please act quickly and check the delivery details.</p>
+            <p><a class="demo-link" href="http://127.0.0.1:8000/" target="_blank" rel="noopener">https://northstar-parcel.example/track</a></p>
+            <p>Thank you,<br>Northstar Parcel</p>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <p class="demo-note">This page uses fictional messages. Riverside Garden Club and Morgan are marked as known contacts; Northstar Parcel is not. The pretend package link goes only to this local demo server. No Gmail account or real email is involved.</p>
+
+    <section class="demo-review-queue" aria-labelledby="demo-review-queue-title" aria-live="polite">
+      <h2 id="demo-review-queue-title">Local review queue (demo)</h2>
+      <p class="queue-review-note">Review the details the parent chose to share. Marking a request reviewed is a reminder, not a verdict that the email is safe.</p>
+      <p class="queue-empty" id="queue-empty">No review requests yet.</p>
+      <div id="review-queue-items"></div>
+      <button class="queue-clear" id="clear-demo-queue" type="button" hidden>Clear demo queue</button>
+    </section>
+
+    <script>
+      const messages = {
+        package: {
+          subject: "Your package is delayed",
+          sender: "Northstar Parcel <updates@northstar-parcel.example>",
+          senderEmail: "updates@northstar-parcel.example",
+          paragraphs: [
+            "Hello,",
+            "Your package is delayed. Please act quickly and check the delivery details.",
+            "Thank you, Northstar Parcel"
+          ],
+          link: {
+            text: "https://northstar-parcel.example/track",
+            href: "http://127.0.0.1:8000/"
+          }
+        },
+        garden: {
+          subject: "Saturday's planting day",
+          sender: "Riverside Garden Club <hello@garden-club.example>",
+          senderEmail: "hello@garden-club.example",
+          paragraphs: [
+            "Hello,",
+            "We will meet at the community garden at 10 a.m. Saturday. Bring gloves if you have them.",
+            "We hope you can join us!"
+          ],
+          link: {
+            text: "View the garden schedule",
+            href: "https://example.com/"
+          }
+        },
+        receipt: {
+          subject: "Lunch receipt",
+          sender: "Morgan Lee <morgan@example.test>",
+          senderEmail: "morgan@example.test",
+          paragraphs: [
+            "Hi,",
+            "Here's the receipt from lunch today. Thanks for meeting up.",
+            "Morgan"
+          ],
+          link: {
+            text: "Open the lunch receipt",
+            href: "https://example.org/"
+          }
+        },
+        "garden-mismatch": {
+          subject: "Updated garden schedule",
+          sender: "Riverside Garden Club <hello@garden-club.example>",
+          senderEmail: "hello@garden-club.example",
+          paragraphs: [
+            "Hello,",
+            "Here is the updated schedule for Saturday.",
+            "Riverside Garden Club"
+          ],
+          link: {
+            text: "https://garden-club.example/schedule",
+            href: "http://127.0.0.1:8000/"
+          }
+        },
+        "receipt-ip": {
+          subject: "Shared receipt file",
+          sender: "Morgan Lee <morgan@example.test>",
+          senderEmail: "morgan@example.test",
+          paragraphs: [
+            "Hi,",
+            "I put the receipt here for you.",
+            "Morgan"
+          ],
+          link: {
+            text: "Open the receipt file",
+            href: "http://127.0.0.1:8000/"
+          }
+        },
+        "document-login": {
+          subject: "Shared garden document",
+          sender: "Riverside Garden Club <hello@garden-club.example>",
+          senderEmail: "hello@garden-club.example",
+          paragraphs: [
+            "Hello,",
+            "Here is the shared garden document.",
+            "Riverside Garden Club"
+          ],
+          link: {
+            text: "Open the garden document",
+            href: "http://demo-user@127.0.0.1:8000/"
+          }
+        }
+      };
+
+      const subject = document.querySelector("#message-subject");
+      const meta = document.querySelector("#message-meta");
+      const body = document.querySelector("#message-body");
+      const reader = document.querySelector(".message-reader");
+      const queueKey = "email-warning-demo-review-queue";
+      const queueItems = document.querySelector("#review-queue-items");
+      const queueEmpty = document.querySelector("#queue-empty");
+      const clearQueueButton = document.querySelector("#clear-demo-queue");
+      let openRequestId = "";
+
+      function createQueueId() {
+        return globalThis.crypto?.randomUUID?.() || `review-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function readQueue() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(queueKey) || "[]");
+          if (!Array.isArray(saved)) return [];
+          let needsSave = false;
+          const requests = saved
+            .filter((request) => request && typeof request === "object")
+            .map((request) => {
+              if (request.id) return request;
+              needsSave = true;
+              return { ...request, id: createQueueId() };
+            });
+          if (needsSave) localStorage.setItem(queueKey, JSON.stringify(requests));
+          return requests;
+        } catch {
+          return [];
+        }
+      }
+
+      function renderQueue() {
+        const requests = readQueue();
+        queueItems.replaceChildren();
+        queueEmpty.hidden = requests.length > 0;
+        clearQueueButton.hidden = requests.length === 0;
+
+        requests.forEach((request) => {
+          const card = document.createElement("article");
+          card.className = request.reviewedAt
+            ? "queue-card queue-card-reviewed"
+            : "queue-card queue-card-pending";
+
+          const heading = document.createElement("h3");
+          heading.textContent = `Review request for ${request.trustedPerson}`;
+          const status = document.createElement("p");
+          status.className = "queue-status";
+          status.textContent = request.reviewedAt
+            ? `Marked reviewed on ${new Date(request.reviewedAt).toLocaleString()} · saved only in this browser`
+            : "Needs review · saved only in this browser";
+
+          const toggleReview = document.createElement("button");
+          toggleReview.type = "button";
+          toggleReview.className = "queue-action";
+          toggleReview.dataset.reviewId = request.id;
+          const panelId = `review-panel-${request.id}`;
+          const isOpen = openRequestId === request.id;
+          toggleReview.textContent = isOpen ? "Close review" : (request.reviewedAt ? "View review" : "Review request");
+          toggleReview.setAttribute("aria-expanded", String(isOpen));
+          toggleReview.setAttribute("aria-controls", panelId);
+          card.append(heading, status, toggleReview);
+
+          const panel = document.createElement("section");
+          panel.className = "queue-review";
+          panel.id = panelId;
+          panel.hidden = !isOpen;
+          if (isOpen) {
+            const panelHeading = document.createElement("h4");
+            panelHeading.textContent = "Details shared by the parent";
+            panel.append(panelHeading);
+
+            Object.entries(request.fields || {}).forEach(([label, value]) => {
+              const field = document.createElement("p");
+              field.className = "queue-field";
+              const fieldLabel = document.createElement("strong");
+              fieldLabel.textContent = label;
+              const fieldValue = document.createElement("span");
+              fieldValue.textContent = value;
+              field.append(fieldLabel, fieldValue);
+              panel.append(field);
+            });
+
+            if (request.reviewedAt) {
+              const suggestionSection = document.createElement("section");
+              suggestionSection.className = "queue-suggestion";
+              const suggestionHeading = document.createElement("h4");
+              suggestionHeading.textContent = "Suggestion for the parent";
+              const suggestion = document.createElement("p");
+              suggestion.className = "queue-field";
+              suggestion.textContent = request.reviewSuggestion || "No suggestion was added.";
+              suggestionSection.append(suggestionHeading, suggestion);
+              panel.append(suggestionSection);
+            } else {
+              const suggestionSection = document.createElement("section");
+              suggestionSection.className = "queue-suggestion";
+              const suggestionLabel = document.createElement("label");
+              suggestionLabel.className = "queue-suggestion-label";
+              suggestionLabel.htmlFor = `suggestion-${request.id}`;
+              suggestionLabel.textContent = "Suggestion for the parent (optional)";
+              const suggestionInput = document.createElement("textarea");
+              suggestionInput.className = "queue-suggestion-input";
+              suggestionInput.id = `suggestion-${request.id}`;
+              suggestionInput.maxLength = 500;
+              suggestionInput.placeholder = "For example: Don't use the link. Call the company using a number you already trust.";
+              const markReviewed = document.createElement("button");
+              markReviewed.type = "button";
+              markReviewed.className = "queue-action queue-action-primary";
+              markReviewed.dataset.markReviewedId = request.id;
+              markReviewed.textContent = "Mark reviewed";
+              suggestionSection.append(suggestionLabel, suggestionInput, markReviewed);
+              panel.append(suggestionSection);
+            }
+
+            const panelNote = document.createElement("p");
+            panelNote.className = "queue-review-note";
+            panelNote.textContent = "This only updates the local demo queue. It does not notify the parent or verify who reviewed it.";
+            panel.append(panelNote);
+          }
+          card.append(panel);
+
+          queueItems.append(card);
+        });
+      }
+
+      queueItems.addEventListener("click", (event) => {
+        const reviewToggle = event.target.closest("[data-review-id]");
+        if (reviewToggle) {
+          const requestId = reviewToggle.dataset.reviewId;
+          openRequestId = openRequestId === requestId ? "" : requestId;
+          renderQueue();
+          queueItems.querySelector(`[data-review-id="${CSS.escape(requestId)}"]`)?.focus();
+          return;
+        }
+
+        const markReviewed = event.target.closest("[data-mark-reviewed-id]");
+        if (!markReviewed) return;
+        const requestId = markReviewed.dataset.markReviewedId;
+        const requests = readQueue();
+        const request = requests.find((item) => item.id === requestId);
+        if (!request) return;
+        request.reviewedAt = new Date().toISOString();
+        request.reviewSuggestion = queueItems.querySelector(`#suggestion-${CSS.escape(requestId)}`)?.value.trim() || "";
+        localStorage.setItem(queueKey, JSON.stringify(requests));
+        openRequestId = requestId;
+        renderQueue();
+        queueItems.querySelector(`[data-review-id="${CSS.escape(requestId)}"]`)?.focus();
+      });
+
+      window.addEventListener("email-link-warning-demo-review", (event) => {
+        try {
+          const request = JSON.parse(event.detail);
+          const requests = readQueue();
+          request.id = createQueueId();
+          requests.unshift(request);
+          localStorage.setItem(queueKey, JSON.stringify(requests));
+          renderQueue();
+        } catch {
+          queueEmpty.textContent = "The demo request could not be added.";
+          queueEmpty.hidden = false;
+        }
+      });
+
+      clearQueueButton.addEventListener("click", () => {
+        localStorage.removeItem(queueKey);
+        openRequestId = "";
+        renderQueue();
+      });
+
+      function openMessage(id) {
+        const message = messages[id];
+        subject.textContent = message.subject;
+        meta.textContent = `From ${message.sender}`;
+        reader.dataset.senderEmail = message.senderEmail;
+        body.replaceChildren();
+
+        message.paragraphs.forEach((text) => {
+          const paragraph = document.createElement("p");
+          paragraph.textContent = text;
+          body.append(paragraph);
+        });
+
+        if (message.link) {
+          const paragraph = document.createElement("p");
+          const link = document.createElement("a");
+          link.className = "demo-link";
+          link.href = message.link.href;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = message.link.text;
+          paragraph.append(link);
+          body.append(paragraph);
+        }
+
+        document.querySelectorAll("[data-message]").forEach((button) => {
+          button.setAttribute("aria-current", String(button.dataset.message === id));
+        });
+      }
+
+      document.querySelectorAll("[data-message]").forEach((button) => {
+        button.addEventListener("click", () => openMessage(button.dataset.message));
+      });
+
+      renderQueue();
+    </script>
+  </body>
+</html>
