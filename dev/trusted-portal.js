@@ -10,13 +10,16 @@ function renderQueue() {
   clearQueueButton.hidden = requests.length === 0;
 
   requests.forEach((request) => {
+    const requesterName = request.demoPersonaName || request.parentName || "the person using the extension";
     const card = document.createElement("article");
     card.className = request.reviewedAt
       ? "queue-card queue-card-reviewed"
       : "queue-card queue-card-pending";
 
     const heading = document.createElement("h3");
-    heading.textContent = `Review request for ${request.trustedPerson || "trusted person"}`;
+    heading.textContent = request.demoPersonaName
+      ? `Simulated request from ${requesterName}`
+      : `Review request from ${requesterName}`;
     const deleteRequest = document.createElement("button");
     deleteRequest.type = "button";
     deleteRequest.className = "queue-delete";
@@ -24,7 +27,7 @@ function renderQueue() {
     deleteRequest.textContent = "×";
     deleteRequest.setAttribute(
       "aria-label",
-      `Delete review request for ${request.trustedPerson || "trusted person"}`,
+      `Delete review request from ${requesterName}`,
     );
     deleteRequest.title = "Delete request";
     const cardHeader = document.createElement("div");
@@ -83,7 +86,7 @@ function renderQueue() {
         const suggestionLabel = document.createElement("label");
         suggestionLabel.className = "queue-suggestion-label";
         suggestionLabel.htmlFor = `suggestion-${request.id}`;
-        suggestionLabel.textContent = "Suggestion for the parent (optional)";
+        suggestionLabel.textContent = `Suggestion for ${requesterName} (optional)`;
         const suggestionInput = document.createElement("textarea");
         suggestionInput.className = "queue-suggestion-input";
         suggestionInput.id = `suggestion-${request.id}`;
@@ -100,7 +103,7 @@ function renderQueue() {
 
       const panelNote = document.createElement("p");
       panelNote.className = "queue-review-note";
-      panelNote.textContent = "This only updates the local demo queue. It does not notify the parent or verify who reviewed it.";
+      panelNote.textContent = `This only updates the local demo queue. It does not notify ${requesterName} or verify who reviewed it.`;
       panel.append(panelNote);
     }
     card.append(panel);

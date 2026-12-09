@@ -1,7 +1,8 @@
 (() => {
   const STORAGE_KEY = "emailLinkWarningSettings";
   const DEFAULT_SETTINGS = {
-    version: 2,
+    version: 3,
+    parentName: "",
     trustedContacts: [],
     knownSenders: [],
     primaryContactId: "",
@@ -42,7 +43,10 @@
       : {};
 
     return {
-      version: 2,
+      version: 3,
+      parentName: typeof settings.parentName === "string"
+        ? settings.parentName.trim().slice(0, 80)
+        : "",
       trustedContacts: contacts,
       knownSenders,
       primaryContactId: contactIds.has(String(settings.primaryContactId || ""))

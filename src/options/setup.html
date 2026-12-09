@@ -20,6 +20,19 @@
       </div>
 
       <form id="setup-form">
+        <section class="setup-section" aria-labelledby="parent-name-title">
+          <div class="section-heading">
+            <h2 id="parent-name-title">Your name</h2>
+            <p>This name appears to your trusted person with a review request. You can use a first name or preferred name, or leave it blank.</p>
+          </div>
+          <div class="entry-fields">
+            <label>
+              <span>Name or preferred name</span>
+              <input id="parent-name" name="parent-name" autocomplete="name" maxlength="80" placeholder="For example, Alex">
+            </label>
+          </div>
+        </section>
+
         <section class="setup-section" aria-labelledby="contacts-title">
           <div class="section-heading">
             <h2 id="contacts-title">Trusted people</h2>

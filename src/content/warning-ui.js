@@ -52,6 +52,21 @@
     "message asks you to act quickly":
       "Pressure to act quickly can make it harder to pause and check. Urgency alone does not prove a message is unsafe.",
   };
+  const REASON_GUIDANCE = {
+    "not using HTTPS": "The connection is not marked secure. Check with {trustedPerson} before entering details.",
+    "contains login information": "Extra sign-in text can make the real website harder to recognize. You can ask for help checking it.",
+    "uses an internationalized domain name": "Some letters may look familiar but lead to a different website. It may help to check with {trustedPerson}.",
+    "uses an IP address instead of a domain name": "A number instead of a familiar website name can be hard to recognize. You can ask {trustedPerson} to check it.",
+    "displayed address does not match destination": "The words shown and the website it opens are different. Check before opening it.",
+    "link includes another website address": "This link may lead to another website. You can ask {trustedPerson} to check it.",
+    "uses a known link shortener": "This short link hides its final destination. It may help to check before opening it.",
+    "displayed address is malformed": "The address shown in the message is unclear. You can go back or ask for help checking it.",
+    "uses an unexpected link type": "This is not a regular website address. You can go back and ask {trustedPerson}.",
+    "destination could not be read": "I couldn't read this website address clearly. It may help to ask {trustedPerson}.",
+    "sender is not a known contact": "It might be worth asking {trustedPerson} to check before you reply.",
+    "message asks you to take an action": "The email asks you to do something. You can pause and check before acting.",
+    "message asks you to act quickly": "You can take your time and check before responding.",
+  };
   const REASON_PRIORITY = [
     "sender is not a known contact",
     "message asks you to act quickly",
@@ -69,12 +84,20 @@
   ];
   let tooltipNumber = 0;
 
-  function createReasonContent(reasonCode) {
+  function createReasonContent(reasonCode, trustedPerson) {
     const reasonRow = document.createElement("div");
     reasonRow.className = "email-link-warning-reason-item";
 
+    const reasonCopy = document.createElement("div");
+    reasonCopy.className = "email-link-warning-reason-copy";
     const text = document.createElement("span");
+    text.className = "email-link-warning-reason-text";
     text.textContent = REASON_COPY[reasonCode] || reasonCode;
+    const guidance = document.createElement("p");
+    guidance.className = "email-link-warning-reason-guidance";
+    guidance.textContent = (REASON_GUIDANCE[reasonCode] || "You can pause and ask {trustedPerson} to check.")
+      .replaceAll("{trustedPerson}", trustedPerson || "someone you trust");
+    reasonCopy.append(text, guidance);
 
     const info = document.createElement("span");
     info.className = "email-link-warning-info";
@@ -99,7 +122,7 @@
       "This is one of the clues checked by the prototype. It does not prove that a message is unsafe.";
 
     info.append(button, tooltip);
-    reasonRow.append(text, info);
+    reasonRow.append(reasonCopy, info);
     return reasonRow;
   }
 
@@ -146,6 +169,20 @@
     }
   }
 
+  function createActionOption(button, explanation, explanationId) {
+    const option = document.createElement("div");
+    option.className = "email-link-warning-action-option";
+
+    const helpText = document.createElement("p");
+    helpText.className = "email-link-warning-action-explanation";
+    helpText.id = explanationId;
+    helpText.textContent = explanation;
+    button.setAttribute("aria-describedby", explanationId);
+
+    option.append(button, helpText);
+    return option;
+  }
+
   function showPauseScreen(anchor, reasons, onContinue, reviewRequest) {
     const orderedReasons = [...new Set(reasons)].sort((a, b) => {
       const priorityA = REASON_PRIORITY.indexOf(a);
@@ -172,6 +209,7 @@
 
     const title = document.createElement("h2");
     title.id = "email-link-warning-title";
+    title.className = "email-link-warning-title";
     title.textContent = "Hi! Let's pause before opening this link.";
 
     const description = document.createElement("p");
@@ -181,7 +219,7 @@
     const reason = document.createElement("div");
     reason.id = "email-link-warning-reason";
     reason.className = "email-link-warning-reason";
-    reason.append(createReasonContent(orderedReasons[0]));
+    reason.append(createReasonContent(orderedReasons[0], reviewRequest?.trustedPerson));
     const destinationPreview = createDestinationPreview(anchor);
 
     let moreDetails;
@@ -195,7 +233,7 @@
       const reasonList = document.createElement("ul");
       orderedReasons.forEach((item) => {
         const listItem = document.createElement("li");
-        listItem.append(createReasonContent(item));
+        listItem.append(createReasonContent(item, reviewRequest?.trustedPerson));
         reasonList.append(listItem);
       });
 
@@ -209,6 +247,11 @@
     goBack.type = "button";
     goBack.className = "email-link-warning-back";
     goBack.textContent = "Go back to the email";
+    const goBackOption = createActionOption(
+      goBack,
+      "Return to the email without opening this link.",
+      "email-link-warning-back-explanation",
+    );
 
     let askTrustedPerson;
     if (reviewRequest) {
@@ -217,6 +260,13 @@
       askTrustedPerson.className = "email-link-warning-ask";
       askTrustedPerson.textContent = `Ask ${reviewRequest.trustedPerson} to check`;
     }
+    const askTrustedPersonOption = askTrustedPerson
+      ? createActionOption(
+          askTrustedPerson,
+          `${reviewRequest.trustedPerson} is someone you chose to help with emails. They can review the details and help you decide what to do. This demo saves the details in the local portal; it does not notify ${reviewRequest.trustedPerson}.`,
+          "email-link-warning-ask-explanation",
+        )
+      : null;
 
     let continueButton;
     if (isWebDestination(anchor)) {
@@ -225,10 +275,17 @@
       continueButton.className = "email-link-warning-continue";
       continueButton.textContent = "Continue to the link";
     }
+    const continueOption = continueButton
+      ? createActionOption(
+          continueButton,
+          "Open the website shown above. A short link or redirect may lead somewhere else.",
+          "email-link-warning-continue-explanation",
+        )
+      : null;
 
-    actions.append(goBack);
-    if (askTrustedPerson) actions.append(askTrustedPerson);
-    if (continueButton) actions.append(continueButton);
+    actions.append(goBackOption);
+    if (askTrustedPersonOption) actions.append(askTrustedPersonOption);
+    if (continueOption) actions.append(continueOption);
     dialog.append(title, description, reason, destinationPreview);
     if (moreDetails) dialog.append(moreDetails);
     dialog.append(actions);
@@ -256,7 +313,7 @@
 
       const description = document.createElement("p");
       description.id = "email-review-description";
-      description.textContent = "Choose which details to add to the local demo queue. Nothing will be sent.";
+      description.textContent = `Choose which details to share with ${reviewRequest.trustedPerson}. This request is saved in the trusted person's portal on this browser; ${reviewRequest.trustedPerson} will not be notified.`;
 
       const fieldset = document.createElement("fieldset");
       fieldset.className = "email-link-warning-share-fields";
@@ -310,7 +367,7 @@
       const addButton = document.createElement("button");
       addButton.type = "button";
       addButton.className = "email-link-warning-back";
-      addButton.textContent = `Add to ${reviewRequest.trustedPerson}'s demo queue`;
+      addButton.textContent = `Save request for ${reviewRequest.trustedPerson}`;
 
       actions.append(backButton, addButton);
       preview.append(title, description, fieldset, actions);
@@ -333,18 +390,19 @@
 
         window.dispatchEvent(new CustomEvent("email-link-warning-demo-review", {
           detail: JSON.stringify({
+            parentName: reviewRequest.parentName,
             trustedPerson: reviewRequest.trustedPerson,
             createdAt: new Date().toISOString(),
             fields: selectedFields,
           }),
         }));
-        showQueueConfirmation();
+        showRequestSavedConfirmation();
       });
 
       addButton.focus({ preventScroll: true });
     }
 
-    function showQueueConfirmation() {
+    function showRequestSavedConfirmation() {
       const confirmation = document.createElement("section");
       confirmation.className = "email-link-warning-dialog";
       confirmation.setAttribute("role", "alertdialog");
@@ -354,11 +412,11 @@
 
       const title = document.createElement("h2");
       title.id = "email-review-confirmation-title";
-      title.textContent = `Added to ${reviewRequest.trustedPerson}'s local demo queue`;
+      title.textContent = `Request saved for ${reviewRequest.trustedPerson}`;
 
       const description = document.createElement("p");
       description.id = "email-review-confirmation-description";
-      description.textContent = "This request is saved in this browser only. Nothing was sent to anyone.";
+      description.textContent = `You can find it in the trusted person's portal on this browser. ${reviewRequest.trustedPerson} has not been notified.`;
 
       const doneButton = document.createElement("button");
       doneButton.type = "button";

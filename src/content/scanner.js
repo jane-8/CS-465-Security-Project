@@ -18,6 +18,7 @@
     if (!trustedContact) return null;
 
     return {
+      parentName: extensionSettings.parentName,
       trustedPerson: trustedContact.name,
       trustedContactId: trustedContact.id,
       sender: emailContext.sender,

@@ -1,5 +1,6 @@
 const { readSettings, writeSettings } = EmailLinkWarningSettings;
 const form = document.querySelector("#setup-form");
+const parentNameInput = document.querySelector("#parent-name");
 const contactsList = document.querySelector("#contacts-list");
 const emptyContacts = document.querySelector("#empty-contacts");
 const nameInput = document.querySelector("#contact-name");
@@ -195,6 +196,7 @@ form.addEventListener("submit", async (event) => {
       input.checked,
     ]),
   );
+  settings.parentName = parentNameInput.value.trim();
   settings = EmailLinkWarningSettings.normalizeSettings(settings);
 
   try {
@@ -213,6 +215,7 @@ async function loadSetup() {
     settings = await readSettings();
     renderContacts();
     renderKnownSenders();
+    parentNameInput.value = settings.parentName;
     document.querySelectorAll("[data-share-key]").forEach((input) => {
       input.checked = settings.shareDefaults[input.dataset.shareKey];
     });

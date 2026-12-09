@@ -30,9 +30,58 @@
       }
 
       .demo-label {
+        margin-left: 8px;
+        color: #475467;
+        font-size: 13px;
+      }
+
+      .demo-person-select {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         margin-left: auto;
         color: #475467;
         font-size: 13px;
+      }
+
+      .demo-person-select select {
+        appearance: none;
+        min-height: 38px;
+        padding: 6px 38px 6px 10px;
+        border: 1px solid #d0d5dd;
+        border-radius: 6px;
+        background: #eef4ff;
+        color: #344054;
+        font: 600 14px Arial, sans-serif;
+        cursor: pointer;
+      }
+
+      .demo-person-select-control {
+        position: relative;
+        display: inline-flex;
+      }
+
+      .demo-person-select-control::after {
+        position: absolute;
+        top: 15px;
+        right: 17px;
+        width: 7px;
+        height: 7px;
+        border-right: 1.5px solid #667085;
+        border-bottom: 1.5px solid #667085;
+        content: "";
+        pointer-events: none;
+        transform: rotate(45deg);
+      }
+
+      .demo-person-select select:hover {
+        border-color: #98a2b3;
+        background: #e4edff;
+      }
+
+      .demo-person-select select:focus-visible {
+        outline: 3px solid #155eef;
+        outline-offset: 2px;
       }
 
       .portal-link {
@@ -122,6 +171,65 @@
         min-height: 390px;
       }
 
+      .trusted-reply-banner {
+        padding: 14px 20px;
+        border-bottom: 1px solid #b9d7e5;
+        background: #f3faff;
+        color: #202124;
+      }
+
+      .trusted-reply-banner-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .trusted-reply-banner h3 {
+        margin: 0 0 4px;
+        color: #244e63;
+        font-size: 16px;
+      }
+
+      .trusted-reply-banner-context {
+        margin: 0;
+        color: #667085;
+        font-size: 13px;
+      }
+
+      .trusted-reply-banner-message {
+        margin: 10px 0 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        line-height: 1.5;
+      }
+
+      .trusted-reply-dismiss {
+        display: inline-grid;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        place-items: center;
+        margin: -6px -8px 0 0;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 50%;
+        background: transparent;
+        color: #475467;
+        font: 400 24px/1 Arial, sans-serif;
+        cursor: pointer;
+      }
+
+      .trusted-reply-dismiss:hover {
+        border-color: #b9d7e5;
+        background: #e4f3fa;
+      }
+
+      .trusted-reply-dismiss:focus-visible {
+        outline: 3px solid #155eef;
+        outline-offset: 2px;
+      }
+
       .message-content {
         padding: 24px;
       }
@@ -159,6 +267,13 @@
         font-size: 13px;
       }
 
+      .trusted-reply-message {
+        margin: 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        line-height: 1.5;
+      }
+
       @media (max-width: 700px) {
         .mail-layout {
           grid-template-columns: 1fr;
@@ -172,7 +287,16 @@
 
         .demo-label {
           max-width: 150px;
-          text-align: right;
+          margin-left: 0;
+          text-align: left;
+        }
+
+        .demo-header {
+          flex-wrap: wrap;
+        }
+
+        .demo-person-select {
+          margin-left: 0;
         }
       }
     </style>
@@ -181,6 +305,16 @@
     <header class="demo-header">
       <h1>Mail</h1>
       <span class="demo-label">Local demo inbox · made-up messages only</span>
+      <label class="demo-person-select" for="demo-person-select">
+        Demo person
+        <span class="demo-person-select-control">
+          <select id="demo-person-select" name="demo-person-select">
+            <option value="">Use setup name</option>
+            <option value="Alex">Alex (simulated)</option>
+            <option value="Jamie">Jamie (simulated)</option>
+          </select>
+        </span>
+      </label>
       <button class="portal-link" id="open-trusted-portal" type="button">Trusted person's portal</button>
     </header>
 
@@ -230,6 +364,16 @@
       </section>
 
       <article class="message-reader" aria-live="polite" data-demo-email data-sender-email="updates@northstar-parcel.example">
+        <aside class="trusted-reply-banner" id="trusted-reply-banner" role="status" aria-live="polite" hidden>
+          <div class="trusted-reply-banner-header">
+            <div>
+              <h3 id="trusted-reply-title"></h3>
+              <p class="trusted-reply-banner-context" id="trusted-reply-context"></p>
+            </div>
+            <button class="trusted-reply-dismiss" id="dismiss-trusted-reply" type="button" aria-label="Dismiss trusted person's suggestion">×</button>
+          </div>
+          <p class="trusted-reply-banner-message" id="trusted-reply-message"></p>
+        </aside>
         <div class="message-content">
           <h2 id="message-subject">Your package is delayed</h2>
           <div class="message-meta" id="message-meta">From Northstar Parcel &lt;updates@northstar-parcel.example&gt;</div>
@@ -369,10 +513,65 @@
       const meta = document.querySelector("#message-meta");
       const body = document.querySelector("#message-body");
       const reader = document.querySelector(".message-reader");
+      const demoPersonSelect = document.querySelector("#demo-person-select");
+      const trustedReplyBanner = document.querySelector("#trusted-reply-banner");
+      const trustedReplyTitle = document.querySelector("#trusted-reply-title");
+      const trustedReplyContext = document.querySelector("#trusted-reply-context");
+      const trustedReplyMessage = document.querySelector("#trusted-reply-message");
+      let currentMessageId = "package";
+      let dismissedSuggestionId = "";
+
+      function renderTrustedReplyBanner() {
+        const selectedDemoPerson = demoPersonSelect.value;
+        const reply = EmailWarningDemoQueue.read()
+          .filter((request) =>
+            request.reviewedAt &&
+            String(request.reviewSuggestion || "").trim() &&
+            (request.demoPersonaName || "") === selectedDemoPerson,
+          )
+          .filter((request) =>
+            request.demoMessageId === currentMessageId ||
+            (!request.demoMessageId && request.fields?.Subject === messages[currentMessageId]?.subject),
+          )
+          .sort((first, second) => new Date(second.reviewedAt) - new Date(first.reviewedAt))[0];
+
+        if (!reply || reply.id === dismissedSuggestionId) {
+          trustedReplyBanner.hidden = true;
+          return;
+        }
+
+        trustedReplyTitle.textContent = `Suggestion from ${reply.trustedPerson || "your trusted person"}`;
+        trustedReplyContext.textContent = `About: ${messages[currentMessageId].subject}`;
+        trustedReplyMessage.textContent = reply.reviewSuggestion;
+        trustedReplyBanner.hidden = false;
+      }
+
+      demoPersonSelect.addEventListener("change", () => {
+        dismissedSuggestionId = "";
+        renderTrustedReplyBanner();
+      });
+      window.addEventListener("storage", (event) => {
+        if (event.key === EmailWarningDemoQueue.STORAGE_KEY) renderTrustedReplyBanner();
+      });
+      document.querySelector("#dismiss-trusted-reply").addEventListener("click", () => {
+        const currentReply = EmailWarningDemoQueue.read().find((request) =>
+          request.reviewedAt &&
+          String(request.reviewSuggestion || "").trim() &&
+          (request.demoPersonaName || "") === demoPersonSelect.value &&
+          (request.demoMessageId === currentMessageId ||
+            (!request.demoMessageId && request.fields?.Subject === messages[currentMessageId]?.subject)),
+        );
+        dismissedSuggestionId = currentReply?.id || "";
+        renderTrustedReplyBanner();
+      });
+
       window.addEventListener("email-link-warning-demo-review", (event) => {
         try {
           const request = JSON.parse(event.detail);
+          request.demoPersonaName = demoPersonSelect.value;
+          request.demoMessageId = currentMessageId;
           EmailWarningDemoQueue.add(request);
+          renderTrustedReplyBanner();
         } catch {
           console.error("The demo review request could not be saved.");
         }
@@ -384,6 +583,9 @@
 
       function openMessage(id) {
         const message = messages[id];
+        currentMessageId = id;
+        dismissedSuggestionId = "";
+        renderTrustedReplyBanner();
         subject.textContent = message.subject;
         meta.textContent = `From ${message.sender}`;
         reader.dataset.senderEmail = message.senderEmail;
@@ -418,6 +620,8 @@
       document.querySelectorAll("[data-message]").forEach((button) => {
         button.addEventListener("click", () => openMessage(button.dataset.message));
       });
+
+      renderTrustedReplyBanner();
 
     </script>
   </body>
