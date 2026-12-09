@@ -107,6 +107,10 @@ footer p {
   border-radius: 8px;
 }
 
+.known-sender-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .contact-card input[type="radio"] {
   width: 22px;
   height: 22px;

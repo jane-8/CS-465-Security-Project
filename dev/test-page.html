@@ -4,7 +4,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Local demo inbox</title>
-    <meta name="demo-known-contacts" content="hello@garden-club.example,morgan@example.test">
     <style>
       :root {
         color: #202124;
@@ -34,6 +33,22 @@
         margin-left: auto;
         color: #475467;
         font-size: 13px;
+      }
+
+      .portal-link {
+        min-height: 40px;
+        padding: 8px 12px;
+        border: 1px solid #2f5d62;
+        border-radius: 6px;
+        background: #fff;
+        color: #24494d;
+        font: 600 14px Arial, sans-serif;
+        cursor: pointer;
+      }
+
+      .portal-link:focus-visible {
+        outline: 3px solid #155eef;
+        outline-offset: 2px;
       }
 
       .mail-layout {
@@ -144,175 +159,6 @@
         font-size: 13px;
       }
 
-      .demo-review-queue {
-        max-width: 1060px;
-        margin: 0 auto 32px;
-        padding: 20px;
-        border: 1px solid #d0d5dd;
-        border-radius: 10px;
-        background: #fff;
-      }
-
-      .demo-review-queue h2 {
-        margin: 0 0 8px;
-        font-size: 19px;
-      }
-
-      .queue-empty {
-        margin: 0;
-        color: #667085;
-      }
-
-      .queue-card {
-        margin-top: 14px;
-        padding: 16px;
-        border: 1px solid #d0d5dd;
-        border-radius: 8px;
-        background: #f9fafb;
-      }
-
-      .queue-card-pending {
-        border-color: #e3c98f;
-        background: #fffaf0;
-      }
-
-      .queue-card-reviewed {
-        border-color: #a9c9b0;
-        background: #f1f8f3;
-      }
-
-      .queue-card h3 {
-        margin: 0 0 4px;
-        font-size: 16px;
-      }
-
-      .queue-status {
-        width: fit-content;
-        margin: 0 0 12px;
-        padding: 3px 9px;
-        border-radius: 999px;
-        font-size: 13px;
-      }
-
-      .queue-card-pending .queue-status {
-        background: #f8edcf;
-        color: #6b4b0f;
-      }
-
-      .queue-card-reviewed .queue-status {
-        background: #dceee0;
-        color: #28583b;
-      }
-
-      .queue-review {
-        margin-top: 14px;
-        padding-top: 14px;
-        border-top: 1px solid #d0d5dd;
-      }
-
-      .queue-review h4 {
-        margin: 0 0 8px;
-        font-size: 15px;
-      }
-
-      .queue-suggestion-label {
-        display: block;
-        margin: 14px 0 6px;
-        font-weight: 700;
-      }
-
-      .queue-suggestion {
-        margin-top: 16px;
-        padding: 14px 16px;
-        border-inline-start: 4px solid #5b8580;
-        border-radius: 6px;
-        background: #edf5f4;
-      }
-
-      .queue-suggestion h4 {
-        margin-bottom: 6px;
-        color: #24494d;
-      }
-
-      .queue-suggestion .queue-field {
-        margin-top: 0;
-      }
-
-      .queue-suggestion .queue-suggestion-label {
-        margin-top: 0;
-      }
-
-      .queue-suggestion-input {
-        display: block;
-        width: 100%;
-        min-height: 84px;
-        padding: 10px;
-        border: 1px solid #98a2b3;
-        border-radius: 6px;
-        color: #202124;
-        font: 14px/1.5 Arial, sans-serif;
-        resize: vertical;
-      }
-
-      .queue-review-note {
-        margin: 12px 0 0;
-        color: #667085;
-        font-size: 13px;
-      }
-
-      .queue-action {
-        min-height: 42px;
-        margin-top: 8px;
-        padding: 8px 12px;
-        border: 1px solid #2f5d62;
-        border-radius: 6px;
-        background: #fff;
-        color: #24494d;
-        font: 600 14px Arial, sans-serif;
-        cursor: pointer;
-      }
-
-      .queue-action-primary {
-        background: #2f5d62;
-        color: #fff;
-      }
-
-      .queue-action:focus-visible,
-      .queue-suggestion-input:focus-visible {
-        outline: 3px solid #155eef;
-        outline-offset: 2px;
-      }
-
-      .queue-field {
-        margin: 10px 0 0;
-        overflow-wrap: anywhere;
-        white-space: pre-wrap;
-        font-size: 14px;
-        line-height: 1.5;
-      }
-
-      .queue-field strong {
-        display: block;
-        margin-bottom: 2px;
-      }
-
-      .queue-clear {
-        min-height: 40px;
-        margin-top: 14px;
-        padding: 8px 12px;
-        border: 1px solid #98a2b3;
-        border-radius: 6px;
-        background: #fff;
-        color: #344054;
-        font: 600 14px Arial, sans-serif;
-        cursor: pointer;
-      }
-
-      .queue-clear:focus-visible {
-        outline: 3px solid #101828;
-        outline-offset: 2px;
-      }
-
       @media (max-width: 700px) {
         .mail-layout {
           grid-template-columns: 1fr;
@@ -335,6 +181,7 @@
     <header class="demo-header">
       <h1>Mail</h1>
       <span class="demo-label">Local demo inbox · made-up messages only</span>
+      <button class="portal-link" id="open-trusted-portal" type="button">Trusted person's portal</button>
     </header>
 
     <main class="mail-layout">
@@ -370,6 +217,16 @@
           <span class="message-subject">Shared garden document</span>
           <span class="message-preview">Here is the document…</span>
         </button>
+        <button type="button" data-message="shortener" aria-current="false">
+          <span class="message-sender">Riverside Garden Club</span>
+          <span class="message-subject">Garden photo album</span>
+          <span class="message-preview">Here are the photos from Saturday…</span>
+        </button>
+        <button type="button" data-message="redirect" aria-current="false">
+          <span class="message-sender">Morgan Lee</span>
+          <span class="message-subject">Shared membership page</span>
+          <span class="message-preview">Here is the page I mentioned…</span>
+        </button>
       </section>
 
       <article class="message-reader" aria-live="polite" data-demo-email data-sender-email="updates@northstar-parcel.example">
@@ -386,16 +243,9 @@
       </article>
     </main>
 
-    <p class="demo-note">This page uses fictional messages. Riverside Garden Club and Morgan are marked as known contacts; Northstar Parcel is not. The pretend package link goes only to this local demo server. No Gmail account or real email is involved.</p>
+    <p class="demo-note">This page uses fictional messages. Riverside Garden Club and Morgan are marked as known contacts; Northstar Parcel is not. Links used to demonstrate warnings stay on this local demo server. The garden schedule and lunch receipt examples use reserved example.com/example.org domains. The shortened-link clue is simulated; it does not contact bit.ly, and the redirect example does not redirect off this page. No Gmail account or real email is involved.</p>
 
-    <section class="demo-review-queue" aria-labelledby="demo-review-queue-title" aria-live="polite">
-      <h2 id="demo-review-queue-title">Local review queue (demo)</h2>
-      <p class="queue-review-note">Review the details the parent chose to share. Marking a request reviewed is a reminder, not a verdict that the email is safe.</p>
-      <p class="queue-empty" id="queue-empty">No review requests yet.</p>
-      <div id="review-queue-items"></div>
-      <button class="queue-clear" id="clear-demo-queue" type="button" hidden>Clear demo queue</button>
-    </section>
-
+    <script src="shared/demo-queue.js"></script>
     <script>
       const messages = {
         package: {
@@ -481,6 +331,37 @@
             text: "Open the garden document",
             href: "http://demo-user@127.0.0.1:8000/"
           }
+        },
+        shortener: {
+          subject: "Garden photo album",
+          sender: "Riverside Garden Club <hello@garden-club.example>",
+          senderEmail: "hello@garden-club.example",
+          paragraphs: [
+            "Hello,",
+            "Here are the photos from Saturday's garden event.",
+            "This sample safely simulates a bit.ly-style shortened link. It stays on this local demo page.",
+            "Riverside Garden Club"
+          ],
+          link: {
+            text: "Open the photo album",
+            href: "http://127.0.0.1:8000/?demo=shortener",
+            demoShortenerHost: "bit.ly"
+          }
+        },
+        redirect: {
+          subject: "Shared membership page",
+          sender: "Morgan Lee <morgan@example.test>",
+          senderEmail: "morgan@example.test",
+          paragraphs: [
+            "Hi,",
+            "Here is the membership page I mentioned.",
+            "This local sample includes an external website address in a redirect-style parameter, but the demo server does not redirect you there.",
+            "Morgan"
+          ],
+          link: {
+            text: "Open the membership page",
+            href: "http://127.0.0.1:8000/?continue=https%3A%2F%2Fexample.test%2Fmembership"
+          }
         }
       };
 
@@ -488,170 +369,17 @@
       const meta = document.querySelector("#message-meta");
       const body = document.querySelector("#message-body");
       const reader = document.querySelector(".message-reader");
-      const queueKey = "email-warning-demo-review-queue";
-      const queueItems = document.querySelector("#review-queue-items");
-      const queueEmpty = document.querySelector("#queue-empty");
-      const clearQueueButton = document.querySelector("#clear-demo-queue");
-      let openRequestId = "";
-
-      function createQueueId() {
-        return globalThis.crypto?.randomUUID?.() || `review-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-      }
-
-      function readQueue() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(queueKey) || "[]");
-          if (!Array.isArray(saved)) return [];
-          let needsSave = false;
-          const requests = saved
-            .filter((request) => request && typeof request === "object")
-            .map((request) => {
-              if (request.id) return request;
-              needsSave = true;
-              return { ...request, id: createQueueId() };
-            });
-          if (needsSave) localStorage.setItem(queueKey, JSON.stringify(requests));
-          return requests;
-        } catch {
-          return [];
-        }
-      }
-
-      function renderQueue() {
-        const requests = readQueue();
-        queueItems.replaceChildren();
-        queueEmpty.hidden = requests.length > 0;
-        clearQueueButton.hidden = requests.length === 0;
-
-        requests.forEach((request) => {
-          const card = document.createElement("article");
-          card.className = request.reviewedAt
-            ? "queue-card queue-card-reviewed"
-            : "queue-card queue-card-pending";
-
-          const heading = document.createElement("h3");
-          heading.textContent = `Review request for ${request.trustedPerson}`;
-          const status = document.createElement("p");
-          status.className = "queue-status";
-          status.textContent = request.reviewedAt
-            ? `Marked reviewed on ${new Date(request.reviewedAt).toLocaleString()} · saved only in this browser`
-            : "Needs review · saved only in this browser";
-
-          const toggleReview = document.createElement("button");
-          toggleReview.type = "button";
-          toggleReview.className = "queue-action";
-          toggleReview.dataset.reviewId = request.id;
-          const panelId = `review-panel-${request.id}`;
-          const isOpen = openRequestId === request.id;
-          toggleReview.textContent = isOpen ? "Close review" : (request.reviewedAt ? "View review" : "Review request");
-          toggleReview.setAttribute("aria-expanded", String(isOpen));
-          toggleReview.setAttribute("aria-controls", panelId);
-          card.append(heading, status, toggleReview);
-
-          const panel = document.createElement("section");
-          panel.className = "queue-review";
-          panel.id = panelId;
-          panel.hidden = !isOpen;
-          if (isOpen) {
-            const panelHeading = document.createElement("h4");
-            panelHeading.textContent = "Details shared by the parent";
-            panel.append(panelHeading);
-
-            Object.entries(request.fields || {}).forEach(([label, value]) => {
-              const field = document.createElement("p");
-              field.className = "queue-field";
-              const fieldLabel = document.createElement("strong");
-              fieldLabel.textContent = label;
-              const fieldValue = document.createElement("span");
-              fieldValue.textContent = value;
-              field.append(fieldLabel, fieldValue);
-              panel.append(field);
-            });
-
-            if (request.reviewedAt) {
-              const suggestionSection = document.createElement("section");
-              suggestionSection.className = "queue-suggestion";
-              const suggestionHeading = document.createElement("h4");
-              suggestionHeading.textContent = "Suggestion for the parent";
-              const suggestion = document.createElement("p");
-              suggestion.className = "queue-field";
-              suggestion.textContent = request.reviewSuggestion || "No suggestion was added.";
-              suggestionSection.append(suggestionHeading, suggestion);
-              panel.append(suggestionSection);
-            } else {
-              const suggestionSection = document.createElement("section");
-              suggestionSection.className = "queue-suggestion";
-              const suggestionLabel = document.createElement("label");
-              suggestionLabel.className = "queue-suggestion-label";
-              suggestionLabel.htmlFor = `suggestion-${request.id}`;
-              suggestionLabel.textContent = "Suggestion for the parent (optional)";
-              const suggestionInput = document.createElement("textarea");
-              suggestionInput.className = "queue-suggestion-input";
-              suggestionInput.id = `suggestion-${request.id}`;
-              suggestionInput.maxLength = 500;
-              suggestionInput.placeholder = "For example: Don't use the link. Call the company using a number you already trust.";
-              const markReviewed = document.createElement("button");
-              markReviewed.type = "button";
-              markReviewed.className = "queue-action queue-action-primary";
-              markReviewed.dataset.markReviewedId = request.id;
-              markReviewed.textContent = "Mark reviewed";
-              suggestionSection.append(suggestionLabel, suggestionInput, markReviewed);
-              panel.append(suggestionSection);
-            }
-
-            const panelNote = document.createElement("p");
-            panelNote.className = "queue-review-note";
-            panelNote.textContent = "This only updates the local demo queue. It does not notify the parent or verify who reviewed it.";
-            panel.append(panelNote);
-          }
-          card.append(panel);
-
-          queueItems.append(card);
-        });
-      }
-
-      queueItems.addEventListener("click", (event) => {
-        const reviewToggle = event.target.closest("[data-review-id]");
-        if (reviewToggle) {
-          const requestId = reviewToggle.dataset.reviewId;
-          openRequestId = openRequestId === requestId ? "" : requestId;
-          renderQueue();
-          queueItems.querySelector(`[data-review-id="${CSS.escape(requestId)}"]`)?.focus();
-          return;
-        }
-
-        const markReviewed = event.target.closest("[data-mark-reviewed-id]");
-        if (!markReviewed) return;
-        const requestId = markReviewed.dataset.markReviewedId;
-        const requests = readQueue();
-        const request = requests.find((item) => item.id === requestId);
-        if (!request) return;
-        request.reviewedAt = new Date().toISOString();
-        request.reviewSuggestion = queueItems.querySelector(`#suggestion-${CSS.escape(requestId)}`)?.value.trim() || "";
-        localStorage.setItem(queueKey, JSON.stringify(requests));
-        openRequestId = requestId;
-        renderQueue();
-        queueItems.querySelector(`[data-review-id="${CSS.escape(requestId)}"]`)?.focus();
-      });
-
       window.addEventListener("email-link-warning-demo-review", (event) => {
         try {
           const request = JSON.parse(event.detail);
-          const requests = readQueue();
-          request.id = createQueueId();
-          requests.unshift(request);
-          localStorage.setItem(queueKey, JSON.stringify(requests));
-          renderQueue();
+          EmailWarningDemoQueue.add(request);
         } catch {
-          queueEmpty.textContent = "The demo request could not be added.";
-          queueEmpty.hidden = false;
+          console.error("The demo review request could not be saved.");
         }
       });
 
-      clearQueueButton.addEventListener("click", () => {
-        localStorage.removeItem(queueKey);
-        openRequestId = "";
-        renderQueue();
+      document.querySelector("#open-trusted-portal").addEventListener("click", () => {
+        window.open("trusted-portal.html", "_blank", "noopener,noreferrer");
       });
 
       function openMessage(id) {
@@ -674,6 +402,9 @@
           link.href = message.link.href;
           link.target = "_blank";
           link.rel = "noopener";
+          if (message.link.demoShortenerHost) {
+            link.dataset.demoShortenerHost = message.link.demoShortenerHost;
+          }
           link.textContent = message.link.text;
           paragraph.append(link);
           body.append(paragraph);
@@ -688,7 +419,6 @@
         button.addEventListener("click", () => openMessage(button.dataset.message));
       });
 
-      renderQueue();
     </script>
   </body>
 </html>

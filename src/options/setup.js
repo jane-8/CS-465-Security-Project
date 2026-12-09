@@ -5,6 +5,11 @@ const emptyContacts = document.querySelector("#empty-contacts");
 const nameInput = document.querySelector("#contact-name");
 const emailInput = document.querySelector("#contact-email");
 const contactError = document.querySelector("#contact-error");
+const knownSendersList = document.querySelector("#known-senders-list");
+const emptyKnownSenders = document.querySelector("#empty-known-senders");
+const knownSenderNameInput = document.querySelector("#known-sender-name");
+const knownSenderEmailInput = document.querySelector("#known-sender-email");
+const knownSenderError = document.querySelector("#known-sender-error");
 const saveStatus = document.querySelector("#save-status");
 let settings = EmailLinkWarningSettings.normalizeSettings();
 
@@ -51,6 +56,35 @@ function renderContacts() {
   });
 }
 
+function renderKnownSenders() {
+  knownSendersList.replaceChildren();
+  emptyKnownSenders.hidden = settings.knownSenders.length > 0;
+
+  settings.knownSenders.forEach((sender) => {
+    const card = document.createElement("div");
+    card.className = "contact-card known-sender-card";
+
+    const label = document.createElement("div");
+    const senderName = document.createElement("span");
+    senderName.className = "contact-name";
+    senderName.textContent = sender.name;
+    const senderEmail = document.createElement("span");
+    senderEmail.className = "contact-email";
+    senderEmail.textContent = sender.email;
+    label.append(senderName, senderEmail);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-button";
+    remove.dataset.removeKnownSender = sender.id;
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", `Remove ${sender.name}`);
+
+    card.append(label, remove);
+    knownSendersList.append(card);
+  });
+}
+
 function showContactError(message) {
   contactError.textContent = message;
   contactError.hidden = !message;
@@ -85,6 +119,45 @@ document.querySelector("#add-contact").addEventListener("click", () => {
   document.querySelector(`#primary-${CSS.escape(contact.id)}`).focus();
 });
 
+document.querySelector("#add-known-sender").addEventListener("click", () => {
+  const name = knownSenderNameInput.value.trim();
+  const email = knownSenderEmailInput.value.trim();
+  if (!name || !email || !knownSenderEmailInput.validity.valid) {
+    knownSenderError.textContent = "Enter a name and a valid email address.";
+    knownSenderError.hidden = false;
+    (!name ? knownSenderNameInput : knownSenderEmailInput).focus();
+    return;
+  }
+
+  const duplicate = settings.knownSenders.some(
+    (sender) => sender.email.toLowerCase() === email.toLowerCase(),
+  );
+  if (duplicate) {
+    knownSenderError.textContent = "That email address is already in the recognized senders list.";
+    knownSenderError.hidden = false;
+    knownSenderEmailInput.focus();
+    return;
+  }
+
+  settings.knownSenders.push({ id: createId(), name, email });
+  knownSenderNameInput.value = "";
+  knownSenderEmailInput.value = "";
+  knownSenderError.textContent = "";
+  knownSenderError.hidden = true;
+  saveStatus.textContent = "Address added. Save setup to keep this change.";
+  renderKnownSenders();
+});
+
+knownSendersList.addEventListener("click", (event) => {
+  const removeButton = event.target.closest("[data-remove-known-sender]");
+  if (!removeButton) return;
+  settings.knownSenders = settings.knownSenders.filter(
+    (sender) => sender.id !== removeButton.dataset.removeKnownSender,
+  );
+  saveStatus.textContent = "Address removed. Save setup to keep this change.";
+  renderKnownSenders();
+});
+
 contactsList.addEventListener("change", (event) => {
   if (event.target.matches('input[name="primary-contact"]')) {
     settings.primaryContactId = event.target.value;
@@ -110,6 +183,12 @@ form.addEventListener("submit", async (event) => {
     (!nameInput.value.trim() ? nameInput : emailInput).focus();
     return;
   }
+  if (knownSenderNameInput.value.trim() || knownSenderEmailInput.value.trim()) {
+    knownSenderError.textContent = "Choose Add address before saving this entry.";
+    knownSenderError.hidden = false;
+    (!knownSenderNameInput.value.trim() ? knownSenderNameInput : knownSenderEmailInput).focus();
+    return;
+  }
   settings.shareDefaults = Object.fromEntries(
     [...document.querySelectorAll("[data-share-key]")].map((input) => [
       input.dataset.shareKey,
@@ -133,10 +212,11 @@ async function loadSetup() {
   try {
     settings = await readSettings();
     renderContacts();
+    renderKnownSenders();
     document.querySelectorAll("[data-share-key]").forEach((input) => {
       input.checked = settings.shareDefaults[input.dataset.shareKey];
     });
-    saveStatus.textContent = settings.trustedContacts.length
+    saveStatus.textContent = settings.trustedContacts.length || settings.knownSenders.length
       ? "Current setup loaded."
       : "Add a trusted person to get started.";
   } catch {

@@ -40,6 +40,35 @@
   background: #f2f4f7;
 }
 
+.email-link-warning-destination {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid #c9d9d7;
+  border-radius: 8px;
+  background: #f2f8f7;
+}
+
+.email-link-warning-destination h3 {
+  margin: 0 0 4px;
+  color: #24494d;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.email-link-warning-dialog .email-link-warning-destination-address {
+  margin: 0;
+  color: #202124;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.email-link-warning-dialog .email-link-warning-destination-note {
+  margin: 4px 0 0;
+  color: #475467;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 .email-link-warning-reason-item {
   display: flex;
   align-items: center;

@@ -4,49 +4,9 @@
   let extensionSettings = EmailLinkWarningSettings.normalizeSettings();
   let scanQueued = false;
 
-  function cleanHost(hostname) {
-    return hostname.toLowerCase().replace(/^www\./, "");
-  }
-
-  function isIpAddress(hostname) {
-    return /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) || hostname.includes(":");
-  }
-
   function getReasons(anchor, emailContext) {
-    const reasons = emailContext?.reasons ? [...emailContext.reasons] : [];
-    let destination;
-
-    try {
-      destination = new URL(anchor.href);
-    } catch {
-      return [...reasons, "destination could not be read"];
-    }
-
-    if (destination.protocol === "mailto:" || destination.protocol === "tel:") return reasons;
-    if (destination.protocol !== "http:" && destination.protocol !== "https:") {
-      return [...reasons, "uses an unexpected link type"];
-    }
-
-    if (destination.protocol !== "https:") reasons.push("not using HTTPS");
-    if (destination.username || destination.password) reasons.push("contains login information");
-    if (destination.hostname.startsWith("xn--") || destination.hostname.includes(".xn--")) {
-      reasons.push("uses an internationalized domain name");
-    }
-    if (isIpAddress(destination.hostname)) reasons.push("uses an IP address instead of a domain name");
-
-    const visibleText = anchor.textContent.trim();
-    if (/^https?:\/\//i.test(visibleText)) {
-      try {
-        const displayed = new URL(visibleText);
-        if (cleanHost(displayed.hostname) !== cleanHost(destination.hostname)) {
-          reasons.push("displayed address does not match destination");
-        }
-      } catch {
-        reasons.push("displayed address is malformed");
-      }
-    }
-
-    return reasons;
+    const emailReasons = EmailLinkWarningEmailRules.getReasons(emailContext, extensionSettings);
+    return [...emailReasons, ...EmailLinkWarningLinkRules.getReasons(anchor)];
   }
 
   function getReviewRequest(reasons, emailContext) {

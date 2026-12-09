@@ -1,8 +1,9 @@
 (() => {
   const STORAGE_KEY = "emailLinkWarningSettings";
   const DEFAULT_SETTINGS = {
-    version: 1,
+    version: 2,
     trustedContacts: [],
+    knownSenders: [],
     primaryContactId: "",
     shareDefaults: {
       sender: true,
@@ -25,14 +26,25 @@
           }))
           .filter((contact) => contact.id && contact.name && contact.email)
       : [];
+    const knownSenders = Array.isArray(settings.knownSenders)
+      ? settings.knownSenders
+          .filter((sender) => sender && typeof sender === "object")
+          .map((sender) => ({
+            id: String(sender.id || ""),
+            name: String(sender.name || "").trim(),
+            email: String(sender.email || "").trim(),
+          }))
+          .filter((sender) => sender.id && sender.name && sender.email)
+      : [];
     const contactIds = new Set(contacts.map((contact) => contact.id));
     const shareDefaults = settings.shareDefaults && typeof settings.shareDefaults === "object"
       ? settings.shareDefaults
       : {};
 
     return {
-      version: 1,
+      version: 2,
       trustedContacts: contacts,
+      knownSenders,
       primaryContactId: contactIds.has(String(settings.primaryContactId || ""))
         ? String(settings.primaryContactId)
         : (contacts[0]?.id || ""),

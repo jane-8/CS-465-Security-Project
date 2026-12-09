@@ -46,6 +46,32 @@
           </fieldset>
         </section>
 
+        <section class="setup-section" aria-labelledby="known-senders-title">
+          <div class="section-heading">
+            <h2 id="known-senders-title">People I recognize</h2>
+            <p>Add email addresses you recognize. This removes only the unfamiliar-sender clue; links from these addresses are still checked.</p>
+          </div>
+
+          <div id="known-senders-list" class="contacts-list" aria-live="polite"></div>
+          <p id="empty-known-senders" class="empty-state">No recognized senders added yet.</p>
+
+          <fieldset class="contact-entry">
+            <legend>Add a recognized sender</legend>
+            <div class="entry-fields">
+              <label>
+                <span>Name or label</span>
+                <input id="known-sender-name" name="known-sender-name" maxlength="80" placeholder="For example, Riverside Garden Club">
+              </label>
+              <label>
+                <span>Email address</span>
+                <input id="known-sender-email" name="known-sender-email" type="email" autocomplete="email" maxlength="254" placeholder="hello@example.com">
+              </label>
+            </div>
+            <button id="add-known-sender" class="secondary-button" type="button">Add address</button>
+            <p id="known-sender-error" class="field-error" role="alert" hidden></p>
+          </fieldset>
+        </section>
+
         <section class="setup-section" aria-labelledby="sharing-title">
           <div class="section-heading">
             <h2 id="sharing-title">Details to include when asking for help</h2>

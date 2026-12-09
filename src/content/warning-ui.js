@@ -8,6 +8,10 @@
       "This link goes to a numeric web address.",
     "displayed address does not match destination":
       "The link text and the website address do not match.",
+    "link includes another website address":
+      "The link address includes another website address and may redirect there.",
+    "uses a known link shortener":
+      "This link uses a service that shortens web addresses.",
     "displayed address is malformed":
       "The address shown in the email could not be read clearly.",
     "uses an unexpected link type":
@@ -31,6 +35,10 @@
       "An IP address is a number that identifies a computer on the internet. It can be harder to recognize than a website name.",
     "displayed address does not match destination":
       "The address shown in the message and the website that opens are different.",
+    "link includes another website address":
+      "The link contains a URL parameter with another website's address. Some email tracking and security services use redirects legitimately. This check does not follow the link or confirm the final page.",
+    "uses a known link shortener":
+      "Short links can be legitimate, but their address does not show the final destination. This prototype recognizes only a small list of shortening services and does not expand or check the link. This clue alone does not mean the link is unsafe.",
     "displayed address is malformed":
       "The visible text looks like a website address, but it could not be read clearly.",
     "uses an unexpected link type":
@@ -49,10 +57,12 @@
     "message asks you to act quickly",
     "message asks you to take an action",
     "displayed address does not match destination",
+    "link includes another website address",
     "contains login information",
     "uses an IP address instead of a domain name",
     "uses an internationalized domain name",
     "uses an unexpected link type",
+    "uses a known link shortener",
     "not using HTTPS",
     "displayed address is malformed",
     "destination could not be read",
@@ -93,6 +103,49 @@
     return reasonRow;
   }
 
+  function createDestinationPreview(anchor) {
+    const preview = document.createElement("section");
+    preview.className = "email-link-warning-destination";
+    preview.setAttribute("aria-labelledby", "email-link-warning-destination-title");
+
+    const title = document.createElement("h3");
+    title.id = "email-link-warning-destination-title";
+    title.textContent = "Website in this link";
+
+    let destinationText = "The website address could not be read.";
+    try {
+      const destination = new URL(anchor.href, document.baseURI);
+      if (destination.protocol === "http:" || destination.protocol === "https:") {
+        destinationText = destination.host || destination.hostname;
+      } else {
+        destinationText = "This link does not go to a standard website.";
+      }
+    } catch {
+      // Keep a plain-language fallback when the link has no readable destination.
+    }
+
+    const address = document.createElement("p");
+    address.id = "email-link-warning-destination-address";
+    address.className = "email-link-warning-destination-address";
+    address.textContent = destinationText;
+
+    const note = document.createElement("p");
+    note.className = "email-link-warning-destination-note";
+    note.textContent = "A short link or redirect may open another website.";
+
+    preview.append(title, address, note);
+    return preview;
+  }
+
+  function isWebDestination(anchor) {
+    try {
+      const destination = new URL(anchor.href, document.baseURI);
+      return destination.protocol === "http:" || destination.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+
   function showPauseScreen(anchor, reasons, onContinue, reviewRequest) {
     const orderedReasons = [...new Set(reasons)].sort((a, b) => {
       const priorityA = REASON_PRIORITY.indexOf(a);
@@ -113,7 +166,7 @@
     dialog.setAttribute("aria-labelledby", "email-link-warning-title");
     dialog.setAttribute(
       "aria-describedby",
-      "email-link-warning-description email-link-warning-reason",
+      "email-link-warning-description email-link-warning-reason email-link-warning-destination-title email-link-warning-destination-address",
     );
     dialog.tabIndex = -1;
 
@@ -129,6 +182,7 @@
     reason.id = "email-link-warning-reason";
     reason.className = "email-link-warning-reason";
     reason.append(createReasonContent(orderedReasons[0]));
+    const destinationPreview = createDestinationPreview(anchor);
 
     let moreDetails;
     if (orderedReasons.length > 1) {
@@ -164,15 +218,18 @@
       askTrustedPerson.textContent = `Ask ${reviewRequest.trustedPerson} to check`;
     }
 
-    const continueButton = document.createElement("button");
-    continueButton.type = "button";
-    continueButton.className = "email-link-warning-continue";
-    continueButton.textContent = "Continue to the link";
+    let continueButton;
+    if (isWebDestination(anchor)) {
+      continueButton = document.createElement("button");
+      continueButton.type = "button";
+      continueButton.className = "email-link-warning-continue";
+      continueButton.textContent = "Continue to the link";
+    }
 
     actions.append(goBack);
     if (askTrustedPerson) actions.append(askTrustedPerson);
-    actions.append(continueButton);
-    dialog.append(title, description, reason);
+    if (continueButton) actions.append(continueButton);
+    dialog.append(title, description, reason, destinationPreview);
     if (moreDetails) dialog.append(moreDetails);
     dialog.append(actions);
     overlay.append(dialog);
@@ -350,9 +407,10 @@
 
     goBack.addEventListener("click", close);
     askTrustedPerson?.addEventListener("click", showReviewPreview);
-    continueButton.addEventListener("click", () => {
+    continueButton?.addEventListener("click", () => {
+      if (!isWebDestination(anchor)) return;
       const destination = anchor.href;
-      const target = anchor.target || "_self";
+      const target = anchor.target === "_blank" ? "_blank" : "_self";
       close();
       onContinue(destination, target);
     });
