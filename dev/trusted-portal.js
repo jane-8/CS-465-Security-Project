@@ -62,16 +62,41 @@ function renderQueue() {
       panelHeading.textContent = "Shared details of the flagged email";
       panel.append(panelHeading);
 
+      const details = document.createElement("dl");
+      details.className = "queue-details";
       Object.entries(request.fields || {}).forEach(([label, value]) => {
-        const field = document.createElement("p");
-        field.className = "queue-field";
-        const fieldLabel = document.createElement("strong");
-        fieldLabel.textContent = label;
-        const fieldValue = document.createElement("span");
-        fieldValue.textContent = value;
+        const field = document.createElement("div");
+        field.className = "queue-detail";
+        const normalizedLabel = label.toLowerCase();
+        if (normalizedLabel.includes("excerpt")) field.classList.add("queue-detail-excerpt");
+        if (normalizedLabel.includes("link")) field.classList.add("queue-detail-link");
+        const fieldLabel = document.createElement("dt");
+        fieldLabel.className = "queue-detail-label";
+        const fieldValue = document.createElement("dd");
+        fieldValue.className = "queue-detail-value";
+        if (normalizedLabel === "link shown and destination") {
+          const [shown = "Not available", ...destinationParts] = String(value || "").split("\n");
+          const destination = destinationParts.join("\n") || "Not available";
+          fieldLabel.textContent = "Link information";
+          const shownLabel = document.createElement("strong");
+          shownLabel.textContent = "What the email shows: ";
+          const destinationLabel = document.createElement("strong");
+          destinationLabel.textContent = "Address this link opens first: ";
+          fieldValue.append(
+            shownLabel,
+            document.createTextNode(shown || "Not available"),
+            document.createElement("br"),
+            destinationLabel,
+            document.createTextNode(destination),
+          );
+        } else {
+          fieldLabel.textContent = label;
+          fieldValue.textContent = value;
+        }
         field.append(fieldLabel, fieldValue);
-        panel.append(field);
+        details.append(field);
       });
+      panel.append(details);
 
       const suggestionSection = document.createElement("section");
       suggestionSection.className = "queue-suggestion";
@@ -79,7 +104,7 @@ function renderQueue() {
         const suggestionHeading = document.createElement("h4");
         suggestionHeading.textContent = `Suggestion from ${request.trustedPerson || "trusted person"}`;
         const suggestion = document.createElement("p");
-        suggestion.className = "queue-field";
+        suggestion.className = "queue-detail-value";
         suggestion.textContent = request.reviewSuggestion || "No suggestion was added.";
         suggestionSection.append(suggestionHeading, suggestion);
       } else {

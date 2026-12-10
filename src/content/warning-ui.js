@@ -509,7 +509,9 @@
     goBack.addEventListener("click", close);
     setupTrustedHelp?.addEventListener("click", () => {
       close();
-      chrome.runtime.openOptionsPage();
+      chrome.runtime.sendMessage({ type: "open-options-page" }).catch(() => {
+        // The extension may have been reloaded or disabled while this page was open.
+      });
     });
     askTrustedPerson?.addEventListener("click", () => {
       if (reviewRequest.shareMode === "one-tap") {

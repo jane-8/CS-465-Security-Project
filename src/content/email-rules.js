@@ -26,16 +26,14 @@
     if (!emailContext) return [];
 
     const senderEmail = String(emailContext.senderEmail || "").trim().toLowerCase();
-    // If a provider cannot supply a sender address, avoid guessing whether it is recognized.
-    if (!senderEmail) return [];
-
     const knownSenders = Array.isArray(settings?.knownSenders) ? settings.knownSenders : [];
-    const senderIsKnown = knownSenders.some(
+    const senderIsKnown = senderEmail && knownSenders.some(
       (sender) => String(sender.email || "").trim().toLowerCase() === senderEmail,
     );
-    if (senderIsKnown) return [];
 
-    const reasons = ["sender is not a known contact"];
+    const reasons = [];
+    // Missing sender information is inconclusive, so do not label it unknown.
+    if (senderEmail && !senderIsKnown) reasons.push("sender is not a known contact");
     const bodyText = String(emailContext.bodyText || emailContext.excerpt || "");
     if (ACTION_REQUEST_PATTERN.test(bodyText)) {
       reasons.push("message asks you to take an action");

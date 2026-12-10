@@ -6,8 +6,9 @@
   ]);
 
   function getContext(anchor) {
-    const demoContext = globalThis.EmailLinkWarningDemoInboxAdapter?.getContext(anchor);
-    if (demoContext) return demoContext;
+    if (location.hostname === "127.0.0.1" && location.pathname === "/dev/test-page.html") {
+      return globalThis.EmailLinkWarningDemoInboxAdapter?.getContext(anchor) || null;
+    }
 
     if (location.hostname === "mail.google.com") {
       return globalThis.EmailLinkWarningGmailAdapter?.getContext(anchor) || null;
