@@ -1,6 +1,6 @@
 # Email Link Warning
 
-A small Chrome/Chromium Manifest V3 prototype that pauses before opening potentially suspicious links on Gmail pages. It checks links locally in the browser and explains the specific link clue that triggered the pause.
+A small Chrome/Chromium Manifest V3 prototype that pauses before opening potentially suspicious links in Gmail or Outlook on the web. It checks links locally in the browser and explains the specific link clue that triggered the pause.
 
 ## Load it in Chrome
 
@@ -8,7 +8,7 @@ A small Chrome/Chromium Manifest V3 prototype that pauses before opening potenti
 2. Turn on **Developer mode**.
 3. Choose **Load unpacked** and select this project folder.
 4. On first install, the extension opens the **Set up trusted help** page. Add a trusted person, choose what details to share, and choose whether to review details for each request or use the saved sharing choices with one tap. You can reopen setup from the extension toolbar popup at any time.
-5. Open or refresh Gmail. Use the extension toolbar button to turn warnings on or off.
+5. Open or refresh Gmail or Outlook on the web. Use the extension toolbar button to turn warnings on or off.
 
 ## Set up trusted help
 
@@ -22,7 +22,7 @@ The local test page shows a small inbox with fictional messages. Chrome loads th
 
 1. In Chrome, create or open a separate profile. Do not sign in to a Google account in this profile.
 2. Open `chrome://extensions` in that profile and turn on **Developer mode**.
-3. Choose **Load unpacked** and select this project folder. Chrome may show that the extension can read Gmail and the local test site; it only runs on those pages.
+3. Choose **Load unpacked** and select this project folder. Chrome may show that the extension can read Gmail, Outlook on the web, and the local test site; it only runs on those pages.
 4. Open Terminal and go to the project folder:
 
    ```bash
@@ -58,7 +58,7 @@ The messages are made up, and the pretend suspicious links point only to the loc
 - Links on a small built-in list of common URL-shortening services.
 - In the local fake inbox, links in messages from senders outside the demo contact list; action-request wording can appear as an additional clue.
 
-These checks are clues, not a verdict. Redirects, link shorteners, HTTP, and unfamiliar senders can all be legitimate; the extension does not follow links, expand shortened URLs, check a live reputation list, or confirm the final page. HTTPS also does not prove a page is trustworthy. Rules can produce false alarms or miss suspicious links. In Gmail, the extension currently checks link structure only; sender and message-text rules run only in the fake inbox. The extension does not send link data to a remote service.
+These checks are clues, not a verdict. Redirects, link shorteners, HTTP, and unfamiliar senders can all be legitimate; the extension does not follow links, expand shortened URLs, check a live reputation list, or confirm the final page. HTTPS also does not prove a page is trustworthy. Rules can produce false alarms or miss suspicious links. For Gmail and Outlook, the extension reads message details from the currently open message only when a clicked link is inside its visible message body; it does not scan the inbox or call either provider's API. The email adapter uses page selectors that may change when the provider updates its interface. The extension does not send link or email data to a remote service.
 
 ## Detection rule references
 
@@ -89,6 +89,7 @@ The parent and trusted person should choose and revisit the mode together. Do no
 - `src/shared/settings.js` defines and normalizes trusted reviewers, recognized sender addresses, and sharing preferences in Chrome local storage.
 - `src/content/adapters/demo-inbox.js` reads fake inbox message details into a common email-context shape.
 - `src/content/adapters/gmail.js` reads the currently open Gmail message containing a clicked link into that same shape. It uses Gmail's rendered page and does not read the whole inbox or call the Gmail API.
+- `src/content/adapters/outlook.js` reads the currently open Outlook on the web message containing a clicked link into the same shape. It uses Outlook's rendered page and does not read the whole inbox or call a Microsoft API.
 - `src/content/adapters/email-context.js` selects the adapter for the current page.
 - `src/content/email-rules.js` applies provider-independent sender and message-text clues to the common email-context shape.
 - `src/content/link-rules.js` contains link-structure clues, including the limited shortener list and explicit redirect-parameter check. The fake inbox uses a demo-only marker to safely simulate a shortened host while keeping the actual link local.
@@ -98,4 +99,6 @@ The parent and trusted person should choose and revisit the mode together. Do no
 - `src/background/service-worker.js` initializes settings and opens setup on first install.
 - `src/popup/` contains the toolbar popup for enabling or disabling warnings.
 
-The Gmail adapter currently reads the visible message body, sender, subject, link text, and link destination for the expanded message containing a clicked link. The scanner checks link URLs in the Gmail page; the adapter reads message text only when the link belongs to an expanded message body. It uses Gmail page selectors that may change as Gmail's interface changes, so it needs testing with a dedicated account containing made-up messages. Sender, action-request, and personalized-summary rules can then use the same email context as the fake inbox. Trusted-person requests and reply banners still work only in the local fake inbox; Gmail needs an extension-owned review portal and shared extension storage before that part of the flow can work there.
+The Gmail and Outlook adapters currently read the visible message body, sender, subject, link text, and link destination only for the expanded message containing a clicked link. Their selectors may change as the providers update their interfaces, so both need testing with accounts containing made-up messages. Shared sender, action-request, and personalized-summary rules use the message context when the adapter can identify it. Trusted-person requests and reply banners still work only in the local fake inbox; using those features in Gmail or Outlook needs an extension-owned review portal and shared extension storage.
+
+Outlook support covers Outlook.com (`outlook.live.com`) and Outlook on the web (`outlook.office.com` and `outlook.office365.com`). Microsoft's guidance identifies these as the usual web domains, with possible regional variations: [What version of Outlook do I have?](https://support.microsoft.com/en-us/outlook/getstarted/what-version-of-outlook-do-i-have). The Outlook adapter relies on the page's rendered structure, which Microsoft does not expose as a stable extension API; verify behavior in a dedicated account before relying on it.

@@ -2,10 +2,13 @@
   "manifest_version": 3,
   "name": "Email Link Warning",
   "version": "0.1.0",
-  "description": "Highlights potentially suspicious links in Gmail before you open them.",
+  "description": "Pauses before potentially suspicious links in Gmail or Outlook on the web open.",
   "permissions": ["storage"],
   "host_permissions": [
     "https://mail.google.com/*",
+    "https://outlook.live.com/*",
+    "https://outlook.office.com/*",
+    "https://outlook.office365.com/*",
     "http://127.0.0.1/*"
   ],
   "background": {
@@ -23,11 +26,15 @@
     {
       "matches": [
         "https://mail.google.com/*",
+        "https://outlook.live.com/*",
+        "https://outlook.office.com/*",
+        "https://outlook.office365.com/*",
         "http://127.0.0.1/*"
       ],
       "js": [
         "src/shared/settings.js",
         "src/content/adapters/gmail.js",
+        "src/content/adapters/outlook.js",
         "src/content/adapters/demo-inbox.js",
         "src/content/adapters/email-context.js",
         "src/content/link-rules.js",
