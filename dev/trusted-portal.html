@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Trusted person's portal · Email Link Warning</title>
-    <link rel="stylesheet" href="trusted-portal.css">
+    <link rel="stylesheet" href="trusted-portal.css?v=rose-delete-note">
   </head>
   <body>
     <header class="portal-header">
@@ -22,6 +22,10 @@
       <section class="review-queue" aria-labelledby="queue-title" aria-live="polite">
         <h2 id="queue-title" tabindex="-1">Requests to review</h2>
         <p class="queue-intro">Read the details the person chose to share. A review is a reminder that you checked the request, not a verdict that the email is safe.</p>
+        <aside class="queue-delete-note" role="note" aria-label="What happens when you delete a request">
+          <strong>About deleting requests</strong>
+          <p>Deleting a request also removes the trusted person's suggestion banner from the matching email in the fake inbox. The original email stays in the inbox.</p>
+        </aside>
         <p class="queue-empty" id="queue-empty">No review requests yet. Requests added from the fake inbox will appear here.</p>
         <div id="review-queue-items"></div>
         <button class="queue-clear" id="clear-demo-queue" type="button" hidden>Clear demo queue</button>

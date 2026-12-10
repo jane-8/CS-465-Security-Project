@@ -20,5 +20,5 @@
     };
   }
 
-  globalThis.EmailLinkWarningEmailContext = { getContext };
+  globalThis.EmailLinkWarningDemoInboxAdapter = { getContext };
 })();

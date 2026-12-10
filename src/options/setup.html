@@ -88,7 +88,7 @@
         <section class="setup-section" aria-labelledby="sharing-title">
           <div class="section-heading">
             <h2 id="sharing-title">Details to include when asking for help</h2>
-            <p>These are selected by default in the review preview. The parent can uncheck details before adding a request.</p>
+            <p>These details are used when asking for help. In review-details mode, the parent can change them before saving each request.</p>
           </div>
 
           <div class="sharing-options">
@@ -111,6 +111,24 @@
             <label class="check-row">
               <input type="checkbox" name="share-reasons" data-share-key="reasons">
               <span><strong>Why it was flagged</strong><small>The plain-language clues shown by the extension</small></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="setup-section" aria-labelledby="share-mode-title">
+          <div class="section-heading">
+            <h2 id="share-mode-title">How should asking for help work?</h2>
+            <p>Choose this together. The parent always decides whether to ask for help.</p>
+          </div>
+
+          <div class="sharing-options">
+            <label class="check-row">
+              <input type="radio" name="share-mode" value="review" data-share-mode>
+              <span><strong>Review details each time</strong><small>The parent can choose which details to include before saving a request.</small></span>
+            </label>
+            <label class="check-row">
+              <input type="radio" name="share-mode" value="one-tap" data-share-mode>
+              <span><strong>Use saved sharing choices</strong><small>One tap saves a request with the details selected above. In this demo, it appears in the local portal and does not notify anyone.</small></span>
             </label>
           </div>
         </section>

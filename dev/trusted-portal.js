@@ -27,9 +27,9 @@ function renderQueue() {
     deleteRequest.textContent = "×";
     deleteRequest.setAttribute(
       "aria-label",
-      `Delete review request from ${requesterName}`,
+      `Delete review request from ${requesterName} and remove its suggestion from the fake inbox`,
     );
-    deleteRequest.title = "Delete request";
+    deleteRequest.title = "Delete request and its email suggestion";
     const cardHeader = document.createElement("div");
     cardHeader.className = "queue-card-header";
     cardHeader.append(heading, deleteRequest);
@@ -124,7 +124,9 @@ queueItems.addEventListener("click", (event) => {
   const deleteRequest = event.target.closest("[data-delete-request-id]");
   if (deleteRequest) {
     const requestId = deleteRequest.dataset.deleteRequestId;
-    if (!window.confirm("Delete this review request? This cannot be undone.")) return;
+    if (!window.confirm(
+      "Delete this review request? The trusted person's suggestion banner for this email will also be removed from the fake inbox. The original email will stay. This cannot be undone.",
+    )) return;
 
     const requests = EmailWarningDemoQueue.read();
     const deletedIndex = requests.findIndex((item) => item.id === requestId);
@@ -155,6 +157,9 @@ queueItems.addEventListener("click", (event) => {
 });
 
 clearQueueButton.addEventListener("click", () => {
+  if (!window.confirm(
+    "Clear all review requests? This also removes their trusted person's suggestion banners from the fake inbox. The original emails will stay.",
+  )) return;
   EmailWarningDemoQueue.clear();
   openRequestId = "";
   renderQueue();

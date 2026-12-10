@@ -68,9 +68,9 @@
     "message asks you to act quickly": "You can take your time and check before responding.",
   };
   const REASON_PRIORITY = [
-    "sender is not a known contact",
-    "message asks you to act quickly",
     "message asks you to take an action",
+    "message asks you to act quickly",
+    "sender is not a known contact",
     "displayed address does not match destination",
     "link includes another website address",
     "contains login information",
@@ -183,7 +183,38 @@
     return option;
   }
 
-  function showPauseScreen(anchor, reasons, onContinue, reviewRequest) {
+  function getShareFieldOptions(reviewRequest, reasons = reviewRequest.reasons) {
+    return [
+      ["sender", "Sender", reviewRequest.sender],
+      ["subject", "Subject", reviewRequest.subject],
+      ["excerpt", "Message excerpt", reviewRequest.excerpt],
+      ["link", "Link shown and destination", `${reviewRequest.linkText}\n${reviewRequest.linkDestination}`],
+      ["reasons", "Reasons for concern", reasons
+        .map((code) => REASON_COPY[code] || code)
+        .join("\n")],
+    ];
+  }
+
+  function dispatchReviewRequest(reviewRequest, selectedFields) {
+    window.dispatchEvent(new CustomEvent("email-link-warning-demo-review", {
+      detail: JSON.stringify({
+        parentName: reviewRequest.parentName,
+        trustedPerson: reviewRequest.trustedPerson,
+        createdAt: new Date().toISOString(),
+        fields: selectedFields,
+      }),
+    }));
+  }
+
+  function getConfiguredShareFields(reviewRequest) {
+    return Object.fromEntries(
+      getShareFieldOptions(reviewRequest)
+        .filter(([key]) => reviewRequest.shareDefaults?.[key] !== false)
+        .map(([, label, value]) => [label, value || "Not available"]),
+    );
+  }
+
+  function showPauseScreen(anchor, reasons, onContinue, reviewRequest, summary, emailSubject) {
     const orderedReasons = [...new Set(reasons)].sort((a, b) => {
       const priorityA = REASON_PRIORITY.indexOf(a);
       const priorityB = REASON_PRIORITY.indexOf(b);
@@ -203,7 +234,7 @@
     dialog.setAttribute("aria-labelledby", "email-link-warning-title");
     dialog.setAttribute(
       "aria-describedby",
-      "email-link-warning-description email-link-warning-reason email-link-warning-destination-title email-link-warning-destination-address",
+      "email-link-warning-email-subject email-link-warning-description",
     );
     dialog.tabIndex = -1;
 
@@ -212,40 +243,48 @@
     title.className = "email-link-warning-title";
     title.textContent = "Hi! Let's pause before opening this link.";
 
+    const emailSubjectLine = document.createElement("p");
+    emailSubjectLine.id = "email-link-warning-email-subject";
+    emailSubjectLine.className = "email-link-warning-email-subject";
+    emailSubjectLine.textContent = emailSubject
+      ? `Email: ${emailSubject}`
+      : "Email details are not available.";
+
     const description = document.createElement("p");
     description.id = "email-link-warning-description";
-    description.textContent = "This email or link has a detail worth checking:";
+    description.className = "email-link-warning-context-banner";
+    const messageSummary = summary || "This email or link has a detail worth checking.";
+    const trustedPersonName = reviewRequest?.canSubmitRequest
+      ? reviewRequest.trustedPerson
+      : "";
+    const supportSummary = trustedPersonName
+      ? `${trustedPersonName} can help you check it.`
+      : reviewRequest
+        ? "Check with someone you trust to make sure you were expecting this link."
+        : "A trusted person has not been set up to help yet.";
+    description.textContent = `${messageSummary} ${supportSummary}`;
 
-    const reason = document.createElement("div");
-    reason.id = "email-link-warning-reason";
-    reason.className = "email-link-warning-reason";
-    reason.append(createReasonContent(orderedReasons[0], reviewRequest?.trustedPerson));
-    const destinationPreview = createDestinationPreview(anchor);
-
-    let moreDetails;
-    if (orderedReasons.length > 1) {
-      moreDetails = document.createElement("details");
-      moreDetails.className = "email-link-warning-details";
-
-      const summary = document.createElement("summary");
-      summary.textContent = "Why was this flagged?";
-
-      const reasonList = document.createElement("ul");
-      orderedReasons.forEach((item) => {
-        const listItem = document.createElement("li");
-        listItem.append(createReasonContent(item, reviewRequest?.trustedPerson));
-        reasonList.append(listItem);
-      });
-
-      moreDetails.append(summary, reasonList);
-    }
+    const moreDetails = document.createElement("details");
+    moreDetails.className = "email-link-warning-details";
+    const detailsSummary = document.createElement("summary");
+    detailsSummary.id = "email-link-warning-details-summary";
+    detailsSummary.textContent = "Why was this paused?";
+    const reasonList = document.createElement("ul");
+    orderedReasons.forEach((item) => {
+      const listItem = document.createElement("li");
+      listItem.append(createReasonContent(item, trustedPersonName));
+      reasonList.append(listItem);
+    });
+    moreDetails.append(detailsSummary, reasonList, createDestinationPreview(anchor));
 
     const actions = document.createElement("div");
     actions.className = "email-link-warning-actions";
 
     const goBack = document.createElement("button");
     goBack.type = "button";
-    goBack.className = "email-link-warning-back";
+    goBack.className = reviewRequest?.canSubmitRequest
+      ? "email-link-warning-back"
+      : "email-link-warning-primary";
     goBack.textContent = "Go back to the email";
     const goBackOption = createActionOption(
       goBack,
@@ -254,7 +293,7 @@
     );
 
     let askTrustedPerson;
-    if (reviewRequest) {
+    if (reviewRequest?.canSubmitRequest) {
       askTrustedPerson = document.createElement("button");
       askTrustedPerson.type = "button";
       askTrustedPerson.className = "email-link-warning-ask";
@@ -263,10 +302,26 @@
     const askTrustedPersonOption = askTrustedPerson
       ? createActionOption(
           askTrustedPerson,
-          `${reviewRequest.trustedPerson} is someone you chose to help with emails. They can review the details and help you decide what to do. This demo saves the details in the local portal; it does not notify ${reviewRequest.trustedPerson}.`,
+          reviewRequest.shareMode === "one-tap"
+            ? "Uses the sharing choices set up earlier."
+            : "You can choose what details to include before saving a request.",
           "email-link-warning-ask-explanation",
         )
       : null;
+
+    let setupTrustedHelp;
+    let setupTrustedHelpOption;
+    if (!reviewRequest) {
+      setupTrustedHelp = document.createElement("button");
+      setupTrustedHelp.type = "button";
+      setupTrustedHelp.className = "email-link-warning-back";
+      setupTrustedHelp.textContent = "Add someone you trust";
+      setupTrustedHelpOption = createActionOption(
+        setupTrustedHelp,
+        "Set this up for future messages. This will not share the current email or notify anyone.",
+        "email-link-warning-setup-explanation",
+      );
+    }
 
     let continueButton;
     if (isWebDestination(anchor)) {
@@ -278,18 +333,20 @@
     const continueOption = continueButton
       ? createActionOption(
           continueButton,
-          "Open the website shown above. A short link or redirect may lead somewhere else.",
+          "Open the link anyway. It may lead to another website.",
           "email-link-warning-continue-explanation",
         )
       : null;
 
-    actions.append(goBackOption);
     if (askTrustedPersonOption) actions.append(askTrustedPersonOption);
+    actions.append(goBackOption);
+    if (setupTrustedHelpOption) actions.append(setupTrustedHelpOption);
     if (continueOption) actions.append(continueOption);
-    dialog.append(title, description, reason, destinationPreview);
-    if (moreDetails) dialog.append(moreDetails);
+    dialog.append(title, emailSubjectLine, description, moreDetails);
     dialog.append(actions);
     overlay.append(dialog);
+    document.documentElement.classList.add("email-link-warning-scroll-lock");
+    document.body.classList.add("email-link-warning-scroll-lock");
     document.body.append(overlay);
 
     let closed = false;
@@ -321,16 +378,7 @@
       legend.textContent = "Details to include";
       fieldset.append(legend);
 
-      const reasonText = orderedReasons
-        .map((code) => REASON_COPY[code] || code)
-        .join("\n");
-      const shareFields = [
-        ["sender", "Sender", reviewRequest.sender],
-        ["subject", "Subject", reviewRequest.subject],
-        ["excerpt", "Message excerpt", reviewRequest.excerpt],
-        ["link", "Link shown and destination", `${reviewRequest.linkText}\n${reviewRequest.linkDestination}`],
-        ["reasons", "Reasons for concern", reasonText],
-      ];
+      const shareFields = getShareFieldOptions(reviewRequest, orderedReasons);
 
       shareFields.forEach(([key, labelText, valueText], index) => {
         const field = document.createElement("div");
@@ -366,7 +414,7 @@
 
       const addButton = document.createElement("button");
       addButton.type = "button";
-      addButton.className = "email-link-warning-back";
+      addButton.className = "email-link-warning-primary";
       addButton.textContent = `Save request for ${reviewRequest.trustedPerson}`;
 
       actions.append(backButton, addButton);
@@ -375,7 +423,7 @@
 
       backButton.addEventListener("click", () => {
         close();
-        showPauseScreen(anchor, orderedReasons, onContinue, reviewRequest);
+        showPauseScreen(anchor, orderedReasons, onContinue, reviewRequest, summary, emailSubject);
       });
       addButton.addEventListener("click", () => {
         const selectedFields = {};
@@ -388,14 +436,7 @@
           }
         });
 
-        window.dispatchEvent(new CustomEvent("email-link-warning-demo-review", {
-          detail: JSON.stringify({
-            parentName: reviewRequest.parentName,
-            trustedPerson: reviewRequest.trustedPerson,
-            createdAt: new Date().toISOString(),
-            fields: selectedFields,
-          }),
-        }));
+        dispatchReviewRequest(reviewRequest, selectedFields);
         showRequestSavedConfirmation();
       });
 
@@ -420,7 +461,7 @@
 
       const doneButton = document.createElement("button");
       doneButton.type = "button";
-      doneButton.className = "email-link-warning-back";
+      doneButton.className = "email-link-warning-primary";
       doneButton.textContent = "Back to the email";
       doneButton.addEventListener("click", close);
 
@@ -437,6 +478,8 @@
       closed = true;
       document.removeEventListener("keydown", handleKeydown, true);
       overlay.remove();
+      document.documentElement.classList.remove("email-link-warning-scroll-lock");
+      document.body.classList.remove("email-link-warning-scroll-lock");
       if (anchor.isConnected) anchor.focus({ preventScroll: true });
     }
 
@@ -464,7 +507,18 @@
     }
 
     goBack.addEventListener("click", close);
-    askTrustedPerson?.addEventListener("click", showReviewPreview);
+    setupTrustedHelp?.addEventListener("click", () => {
+      close();
+      chrome.runtime.openOptionsPage();
+    });
+    askTrustedPerson?.addEventListener("click", () => {
+      if (reviewRequest.shareMode === "one-tap") {
+        dispatchReviewRequest(reviewRequest, getConfiguredShareFields(reviewRequest));
+        showRequestSavedConfirmation();
+        return;
+      }
+      showReviewPreview();
+    });
     continueButton?.addEventListener("click", () => {
       if (!isWebDestination(anchor)) return;
       const destination = anchor.href;
@@ -476,7 +530,7 @@
       if (event.target === overlay) close();
     });
     document.addEventListener("keydown", handleKeydown, true);
-    goBack.focus({ preventScroll: true });
+    (askTrustedPerson || goBack).focus({ preventScroll: true });
   }
 
   window.EmailLinkWarningUI = { showPauseScreen };

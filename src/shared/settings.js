@@ -1,11 +1,12 @@
 (() => {
   const STORAGE_KEY = "emailLinkWarningSettings";
   const DEFAULT_SETTINGS = {
-    version: 3,
+    version: 4,
     parentName: "",
     trustedContacts: [],
     knownSenders: [],
     primaryContactId: "",
+    shareMode: "review",
     shareDefaults: {
       sender: true,
       subject: true,
@@ -43,7 +44,7 @@
       : {};
 
     return {
-      version: 3,
+      version: 4,
       parentName: typeof settings.parentName === "string"
         ? settings.parentName.trim().slice(0, 80)
         : "",
@@ -52,6 +53,7 @@
       primaryContactId: contactIds.has(String(settings.primaryContactId || ""))
         ? String(settings.primaryContactId)
         : (contacts[0]?.id || ""),
+      shareMode: settings.shareMode === "one-tap" ? "one-tap" : "review",
       shareDefaults: Object.fromEntries(
         Object.entries(DEFAULT_SETTINGS.shareDefaults).map(([key, defaultValue]) => [
           key,

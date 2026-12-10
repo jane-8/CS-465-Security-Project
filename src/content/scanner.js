@@ -5,6 +5,7 @@
   let scanQueued = false;
 
   function getReasons(anchor, emailContext) {
+    if (!emailContext) return [];
     const emailReasons = EmailLinkWarningEmailRules.getReasons(emailContext, extensionSettings);
     return [...emailReasons, ...EmailLinkWarningLinkRules.getReasons(anchor)];
   }
@@ -28,6 +29,8 @@
       linkDestination: emailContext.linkDestination,
       reasons,
       shareDefaults: extensionSettings.shareDefaults,
+      shareMode: extensionSettings.shareMode,
+      canSubmitRequest: emailContext.source === "demo-inbox",
     };
   }
 
@@ -50,6 +53,7 @@
       event.preventDefault();
       event.stopPropagation();
       const reviewRequest = getReviewRequest(latestReasons, latestEmailContext);
+      const summary = EmailLinkWarningEmailRules.getSummary(latestEmailContext);
       window.EmailLinkWarningUI.showPauseScreen(
         anchor,
         latestReasons,
@@ -61,6 +65,8 @@
           }
         },
         reviewRequest,
+        summary,
+        latestEmailContext?.subject || "",
       );
     }, true);
   }

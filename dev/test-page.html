@@ -361,6 +361,21 @@
           <span class="message-subject">Shared membership page</span>
           <span class="message-preview">Here is the page I mentioned…</span>
         </button>
+        <button type="button" data-message="account-alert" aria-current="false">
+          <span class="message-sender">Pine Valley Account Center</span>
+          <span class="message-subject">Please review an account alert</span>
+          <span class="message-preview">Sign in soon to review your account…</span>
+        </button>
+        <button type="button" data-message="family-invitation" aria-current="false">
+          <span class="message-sender">Morgan Lee</span>
+          <span class="message-subject">You're invited to the family picnic</span>
+          <span class="message-preview">Please sign in to see the invitation…</span>
+        </button>
+        <button type="button" data-message="utility-payment" aria-current="false">
+          <span class="message-sender">Maple Utility Billing</span>
+          <span class="message-subject">A bill needs your attention</span>
+          <span class="message-preview">Please review a payment request…</span>
+        </button>
       </section>
 
       <article class="message-reader" aria-live="polite" data-demo-email data-sender-email="updates@northstar-parcel.example">
@@ -370,7 +385,7 @@
               <h3 id="trusted-reply-title"></h3>
               <p class="trusted-reply-banner-context" id="trusted-reply-context"></p>
             </div>
-            <button class="trusted-reply-dismiss" id="dismiss-trusted-reply" type="button" aria-label="Dismiss trusted person's suggestion">×</button>
+            <button class="trusted-reply-dismiss" id="dismiss-trusted-reply" type="button" aria-label="Dismiss trusted person's message">×</button>
           </div>
           <p class="trusted-reply-banner-message" id="trusted-reply-message"></p>
         </aside>
@@ -506,6 +521,51 @@
             text: "Open the membership page",
             href: "http://127.0.0.1:8000/?continue=https%3A%2F%2Fexample.test%2Fmembership"
           }
+        },
+        "account-alert": {
+          subject: "Please review an account alert",
+          sender: "Pine Valley Account Center <alerts@pine-valley-account.example>",
+          senderEmail: "alerts@pine-valley-account.example",
+          paragraphs: [
+            "Hello,",
+            "We noticed a problem with your account. Please sign in to review the alert.",
+            "Please respond immediately to keep your account active.",
+            "Pine Valley Account Center"
+          ],
+          link: {
+            text: "Sign in to review your account",
+            href: "http://127.0.0.1:8000/?demo=account-alert"
+          }
+        },
+        "family-invitation": {
+          subject: "You're invited to the family picnic",
+          sender: "Morgan Lee <morgan@example.test>",
+          senderEmail: "morgan@example.test",
+          paragraphs: [
+            "Hi,",
+            "I sent you an invitation to the family picnic. Please sign in to see the details.",
+            "Hope you can come!",
+            "Morgan"
+          ],
+          link: {
+            text: "https://events.example.test/invitation",
+            href: "http://127.0.0.1:8000/?demo=family-invitation"
+          }
+        },
+        "utility-payment": {
+          subject: "A bill needs your attention",
+          sender: "Maple Utility Billing <billing@maple-utility.example>",
+          senderEmail: "billing@maple-utility.example",
+          paragraphs: [
+            "Hello,",
+            "Our records show an unpaid bill. You need to pay today to avoid a late fee.",
+            "Please review the payment details.",
+            "Maple Utility Billing"
+          ],
+          link: {
+            text: "Review payment details",
+            href: "http://127.0.0.1:8000/?demo=utility-payment"
+          }
         }
       };
 
@@ -540,7 +600,7 @@
           return;
         }
 
-        trustedReplyTitle.textContent = `Suggestion from ${reply.trustedPerson || "your trusted person"}`;
+        trustedReplyTitle.textContent = `Message from ${reply.trustedPerson || "your trusted person"}`;
         trustedReplyContext.textContent = `About: ${messages[currentMessageId].subject}`;
         trustedReplyMessage.textContent = reply.reviewSuggestion;
         trustedReplyBanner.hidden = false;

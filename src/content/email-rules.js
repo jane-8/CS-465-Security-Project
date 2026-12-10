@@ -2,6 +2,26 @@
   const ACTION_REQUEST_PATTERN = /\b(?:please|you need to|you must|you should)\b.{0,50}\b(?:click|open|visit|check|verify|confirm|update|pay|send|transfer|reply|call|download|sign in|log in|enter|provide)\b/i;
   const URGENCY_PATTERN = /\b(?:act quickly|respond immediately|reply immediately|within \d+ hours?)\b/i;
 
+  function getSummary(emailContext) {
+    const text = `${emailContext?.subject || ""} ${emailContext?.bodyText || emailContext?.excerpt || ""}`
+      .toLowerCase();
+
+    if (/\b(package|parcel|delivery|tracking)\b/.test(text)) {
+      return "This message is about a package.";
+    }
+    if (/\b(invitation|invite|document|shared file|shared item)\b/.test(text)) {
+      return "This message is about an invitation or shared item.";
+    }
+    if (/\b(pay|payment|invoice|bill)\b/.test(text)) {
+      return "This message asks you to review a bill.";
+    }
+    if (/\b(sign in|log in|login|verify your account|account alert|account problem)\b/.test(text)) {
+      return "This message asks you to sign in to fix an account problem.";
+    }
+
+    return "";
+  }
+
   function getReasons(emailContext, settings) {
     if (!emailContext) return [];
 
@@ -26,5 +46,5 @@
     return reasons;
   }
 
-  globalThis.EmailLinkWarningEmailRules = { getReasons };
+  globalThis.EmailLinkWarningEmailRules = { getSummary, getReasons };
 })();

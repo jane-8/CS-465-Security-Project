@@ -71,6 +71,27 @@ textarea {
   color: #475467;
 }
 
+.queue-delete-note {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid #e8a8ba;
+  border-inline-start: 5px solid #bd6882;
+  border-radius: 8px;
+  background: #fce8ee;
+  color: #50333e;
+  font-size: 15px;
+}
+
+.queue-delete-note strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #633748;
+}
+
+.queue-delete-note p {
+  margin: 0;
+}
+
 .queue-card {
   position: relative;
   margin-top: 14px;

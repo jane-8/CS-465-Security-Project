@@ -27,7 +27,9 @@
       ],
       "js": [
         "src/shared/settings.js",
+        "src/content/adapters/gmail.js",
         "src/content/adapters/demo-inbox.js",
+        "src/content/adapters/email-context.js",
         "src/content/link-rules.js",
         "src/content/email-rules.js",
         "src/content/warning-ui.js",

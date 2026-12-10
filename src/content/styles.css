@@ -1,17 +1,25 @@
+.email-link-warning-scroll-lock {
+  overflow: hidden !important;
+}
+
 .email-link-warning-overlay {
   position: fixed;
   z-index: 2147483647;
   inset: 0;
   display: grid;
   place-items: center;
+  overflow-y: auto;
   padding: 24px;
   background: rgb(20 26 35 / 58%);
   font-family: Arial, sans-serif;
+  overscroll-behavior: contain;
 }
 
 .email-link-warning-dialog {
   box-sizing: border-box;
   width: min(100%, 520px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
   padding: 28px;
   border: 1px solid #d0d5dd;
   border-radius: 12px;
@@ -20,6 +28,7 @@
   box-shadow: 0 16px 48px rgb(16 24 40 / 24%);
   font-size: 18px;
   line-height: 1.5;
+  overscroll-behavior: contain;
 }
 
 .email-link-warning-dialog h2 {
@@ -43,6 +52,27 @@
 
 .email-link-warning-dialog p {
   margin: 0 0 12px;
+}
+
+.email-link-warning-dialog .email-link-warning-email-subject {
+  margin: -4px 0 14px;
+  color: #475467;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.email-link-warning-dialog .email-link-warning-context-banner {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #c8dfe3;
+  border-inline-start: 4px solid #5c929b;
+  border-radius: 7px;
+  background: #eff7f8;
+  color: #294c52;
+  font-size: 17px;
+  line-height: 1.45;
 }
 
 .email-link-warning-reason {
@@ -279,6 +309,30 @@
 .email-link-warning-actions button:not(.email-link-warning-continue):hover {
   border-color: #315e73;
   background: #315e73;
+}
+
+.email-link-warning-actions button.email-link-warning-ask,
+.email-link-warning-actions button.email-link-warning-primary {
+  border-color: #3b6f86;
+  background: #3b6f86;
+  color: #fff;
+}
+
+.email-link-warning-actions button.email-link-warning-ask:hover,
+.email-link-warning-actions button.email-link-warning-primary:hover {
+  border-color: #315e73;
+  background: #315e73;
+}
+
+.email-link-warning-actions button.email-link-warning-back {
+  border-color: #b7cccf;
+  background: #f2f8f7;
+  color: #24494d;
+}
+
+.email-link-warning-actions button.email-link-warning-back:hover {
+  border-color: #8eafb2;
+  background: #e5f1ef;
 }
 
 .email-link-warning-actions button:focus-visible {

@@ -196,6 +196,12 @@ form.addEventListener("submit", async (event) => {
       input.checked,
     ]),
   );
+  settings.shareMode = document.querySelector('[name="share-mode"]:checked')?.value || "review";
+  if (settings.shareMode === "one-tap" && !Object.values(settings.shareDefaults).some(Boolean)) {
+    saveStatus.textContent = "Choose at least one detail to share for one-tap requests.";
+    document.querySelector("[data-share-key]")?.focus();
+    return;
+  }
   settings.parentName = parentNameInput.value.trim();
   settings = EmailLinkWarningSettings.normalizeSettings(settings);
 
@@ -218,6 +224,9 @@ async function loadSetup() {
     parentNameInput.value = settings.parentName;
     document.querySelectorAll("[data-share-key]").forEach((input) => {
       input.checked = settings.shareDefaults[input.dataset.shareKey];
+    });
+    document.querySelectorAll("[data-share-mode]").forEach((input) => {
+      input.checked = input.value === settings.shareMode;
     });
     saveStatus.textContent = settings.trustedContacts.length || settings.knownSenders.length
       ? "Current setup loaded."
