@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="popup.css">
   </head>
   <body>
+    <!-- The popup controls the global warning switch and opens the longer setup form. -->
     <main>
       <h1>Email Link Warning</h1>
       <label class="toggle-row" for="enabled">
@@ -18,6 +19,7 @@
       <button id="open-setup" type="button">Set up trusted help</button>
       <p class="note">Warnings are based on basic link checks and are not a guarantee that a link is safe.</p>
     </main>
+    <!-- Shared settings must load before popup.js uses it. -->
     <script src="../shared/settings.js"></script>
     <script src="popup.js"></script>
   </body>

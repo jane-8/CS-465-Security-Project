@@ -1,5 +1,6 @@
 (() => {
   // Outlook's rendered DOM is not a stable extension API; only return context for links inside a visible message body.
+  // Semantic roles are used where possible because Outlook may change its internal class names.
   const MAIN_SELECTOR = '[role="main"]';
   const MESSAGE_BODY_SELECTOR = '[role="document"], [aria-label="Message body"]';
   const EMAIL_ADDRESS_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
@@ -22,6 +23,7 @@
   }
 
   function getMessageContainer(body) {
+    // Prefer a message-like container so sender and subject lookups stay near this body.
     return body.closest('[data-itemid], [data-conversation-id], [role="article"]') || body.parentElement;
   }
 
@@ -74,6 +76,7 @@
   }
 
   function getContext(anchor) {
+    // Only inspect a link when it belongs to the visible, currently opened message.
     const main = getVisibleMain();
     if (!main || !main.contains(anchor)) return null;
 

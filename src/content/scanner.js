@@ -1,10 +1,12 @@
 (() => {
+  // Remember which anchors already have a click handler so SPA updates don't add duplicates.
   const checkedLinks = new WeakSet();
   let enabled = true;
   let extensionSettings = EmailLinkWarningSettings.normalizeSettings();
   let scanQueued = false;
 
   function getReasons(anchor, emailContext) {
+    // Combine provider-independent email clues with URL clues for this link.
     if (!emailContext) return [];
     const emailReasons = EmailLinkWarningEmailRules.getReasons(emailContext, extensionSettings);
     return [...emailReasons, ...EmailLinkWarningLinkRules.getReasons(anchor)];
@@ -30,6 +32,7 @@
       reasons,
       shareDefaults: extensionSettings.shareDefaults,
       shareMode: extensionSettings.shareMode,
+      // The review queue exists only in the fake inbox; live mail providers show general advice.
       canSubmitRequest: emailContext.source === "demo-inbox",
     };
   }
@@ -72,11 +75,13 @@
   }
 
   function scan() {
+    // Recheck anchors after provider UI changes, but install at most one handler per anchor.
     scanQueued = false;
     document.querySelectorAll("a[href]").forEach(inspect);
   }
 
   function queueScan() {
+    // Coalesce bursts of DOM mutations into one scan on the next animation frame.
     if (scanQueued) return;
     scanQueued = true;
     window.requestAnimationFrame(scan);
@@ -99,6 +104,7 @@
     if (changes.enabled || changes[EmailLinkWarningSettings.STORAGE_KEY]) scan();
   });
 
+  // Gmail and Outlook are single-page apps, so watch for links added after initial load.
   new MutationObserver(queueScan).observe(document.documentElement, {
     childList: true,
     subtree: true,

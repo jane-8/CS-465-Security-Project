@@ -3,6 +3,7 @@ const queueEmpty = document.querySelector("#queue-empty");
 const clearQueueButton = document.querySelector("#clear-demo-queue");
 let openRequestId = "";
 
+// Rebuild the portal from local demo storage whenever a request changes.
 function renderQueue() {
   const requests = EmailWarningDemoQueue.read();
   queueItems.replaceChildren();
@@ -64,6 +65,7 @@ function renderQueue() {
 
       const details = document.createElement("dl");
       details.className = "queue-details";
+      // Use text nodes for shared email content so email text is displayed, never executed as HTML.
       Object.entries(request.fields || {}).forEach(([label, value]) => {
         const field = document.createElement("div");
         field.className = "queue-detail";
@@ -137,6 +139,7 @@ function renderQueue() {
 }
 
 queueItems.addEventListener("click", (event) => {
+  // One delegated listener handles controls for every request card.
   const reviewToggle = event.target.closest("[data-review-id]");
   if (reviewToggle) {
     const requestId = reviewToggle.dataset.reviewId;

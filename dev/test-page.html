@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Local demo inbox</title>
     <style>
+      /* Styles for the made-up inbox and message reader. */
       :root {
         color: #202124;
         background: #f5f7fa;
@@ -15,6 +16,7 @@
         margin: 0;
       }
 
+      /* Header controls let you switch simulated people and open the local portal. */
       .demo-header {
         display: flex;
         align-items: center;
@@ -100,6 +102,7 @@
         outline-offset: 2px;
       }
 
+      /* Two-column inbox layout; it stacks on small screens below. */
       .mail-layout {
         display: grid;
         grid-template-columns: 240px minmax(0, 1fr);
@@ -171,6 +174,7 @@
         min-height: 390px;
       }
 
+      /* The trusted person's local reply is shown above the selected message. */
       .trusted-reply-banner {
         padding: 14px 20px;
         border-bottom: 1px solid #b9d7e5;
@@ -274,6 +278,7 @@
         line-height: 1.5;
       }
 
+      /* Keep the demo usable on a narrow browser window or phone-sized view. */
       @media (max-width: 700px) {
         .mail-layout {
           grid-template-columns: 1fr;
@@ -302,6 +307,7 @@
     </style>
   </head>
   <body>
+    <!-- The person selector is only a demo switch; it does not alter saved setup. -->
     <header class="demo-header">
       <h1>Mail</h1>
       <span class="demo-label">Local demo inbox · made-up messages only</span>
@@ -319,6 +325,7 @@
     </header>
 
     <main class="mail-layout">
+      <!-- Selecting a row changes the fictional message rendered on the right. -->
       <section class="message-list" aria-labelledby="inbox-title">
         <h2 class="list-heading" id="inbox-title">Inbox</h2>
         <button type="button" data-message="package" aria-current="true">
@@ -404,8 +411,10 @@
 
     <p class="demo-note">This page uses fictional messages. Riverside Garden Club and Morgan are marked as known contacts; Northstar Parcel is not. Links used to demonstrate warnings stay on this local demo server. The garden schedule and lunch receipt examples use reserved example.com/example.org domains. The shortened-link clue is simulated; it does not contact bit.ly, and the redirect example does not redirect off this page. No Gmail account or real email is involved.</p>
 
+    <!-- The fake inbox uses the same local queue storage as the trusted-person portal. -->
     <script src="shared/demo-queue.js"></script>
     <script>
+      // These fictional messages exercise the extension's different warning clues safely.
       const messages = {
         package: {
           subject: "Your package is delayed",
@@ -625,6 +634,7 @@
         renderTrustedReplyBanner();
       });
 
+      // The extension dispatches this event only in demo mode; save its selected fields locally.
       window.addEventListener("email-link-warning-demo-review", (event) => {
         try {
           const request = JSON.parse(event.detail);
@@ -642,6 +652,7 @@
       });
 
       function openMessage(id) {
+        // Render sample content as text and create the link as a DOM node.
         const message = messages[id];
         currentMessageId = id;
         dismissedSuggestionId = "";

@@ -1,4 +1,5 @@
 (() => {
+  // Copy translates internal rule IDs into the short explanations shown to the parent.
   const REASON_COPY = {
     "not using HTTPS": "This link does not use a secure web connection.",
     "contains login information": "This link contains extra sign-in details.",
@@ -84,6 +85,7 @@
   ];
   let tooltipNumber = 0;
 
+  // Construct reason text with DOM APIs so email content is never interpreted as markup.
   function createReasonContent(reasonCode, trustedPerson) {
     const reasonRow = document.createElement("div");
     reasonRow.className = "email-link-warning-reason-item";
@@ -135,6 +137,7 @@
     title.id = "email-link-warning-destination-title";
     title.textContent = "Website in this link";
 
+    // Show the first host in the clicked URL; the extension does not follow redirects.
     let destinationText = "The website address could not be read.";
     try {
       const destination = new URL(anchor.href, document.baseURI);
@@ -161,6 +164,7 @@
   }
 
   function isWebDestination(anchor) {
+    // Only offer a continue button for ordinary web links, not script or custom schemes.
     try {
       const destination = new URL(anchor.href, document.baseURI);
       return destination.protocol === "http:" || destination.protocol === "https:";
@@ -184,6 +188,7 @@
   }
 
   function getShareFieldOptions(reviewRequest, reasons = reviewRequest.reasons) {
+    // One shared list keeps the preview checkboxes and saved request fields in sync.
     return [
       ["sender", "Sender", reviewRequest.sender],
       ["subject", "Subject", reviewRequest.subject],
@@ -196,6 +201,7 @@
   }
 
   function dispatchReviewRequest(reviewRequest, selectedFields) {
+    // This event is consumed by the local fake inbox; live Gmail/Outlook requests are not sent.
     window.dispatchEvent(new CustomEvent("email-link-warning-demo-review", {
       detail: JSON.stringify({
         parentName: reviewRequest.parentName,
@@ -215,6 +221,7 @@
   }
 
   function showPauseScreen(anchor, reasons, onContinue, reviewRequest, summary, emailSubject) {
+    // Present clues in the product's chosen order rather than rule-discovery order.
     const orderedReasons = [...new Set(reasons)].sort((a, b) => {
       const priorityA = REASON_PRIORITY.indexOf(a);
       const priorityB = REASON_PRIORITY.indexOf(b);
@@ -357,6 +364,7 @@
     }
 
     function showReviewPreview() {
+      // Let the parent review and deselect details before the local demo queue saves them.
       const preview = document.createElement("section");
       preview.className = "email-link-warning-dialog";
       preview.setAttribute("role", "alertdialog");
@@ -474,6 +482,7 @@
     }
 
     function close() {
+      // Remove the overlay and restore page scrolling and focus when the dialog closes.
       if (closed) return;
       closed = true;
       document.removeEventListener("keydown", handleKeydown, true);

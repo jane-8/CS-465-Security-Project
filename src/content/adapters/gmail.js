@@ -1,5 +1,6 @@
 (() => {
   // Gmail's rendered DOM is not a stable extension API; return no email context when the open message cannot be identified.
+  // These selectors isolate the expanded message containing the clicked link.
   const MAIN_SELECTOR = '[role="main"]';
   const MESSAGE_BODY_SELECTOR = ".a3s";
   const MESSAGE_ROOT_SELECTOR = "[data-message-id], .adn";
@@ -21,6 +22,7 @@
   }
 
   function getMessageRoot(body) {
+    // Message IDs are optional; Gmail's .adn container is the fallback boundary.
     return body.closest(MESSAGE_ROOT_SELECTOR) || body;
   }
 
@@ -48,6 +50,7 @@
   }
 
   function getSubject(main) {
+    // Gmail's visible subject heading is a best-effort value; its page structure can change.
     const subject = [
       ...main.querySelectorAll("h2.hP"),
       ...main.querySelectorAll('[role="heading"][aria-level="2"]'),
@@ -58,6 +61,7 @@
   }
 
   function getContext(anchor) {
+    // A link outside the visible message body (for example, Gmail's navigation) is out of scope.
     const main = getVisibleMain();
     if (!main || !main.contains(anchor)) return null;
 

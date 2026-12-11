@@ -1,5 +1,6 @@
 (() => {
   const STORAGE_KEY = "emailLinkWarningSettings";
+  // Keep conservative sharing defaults in one reusable object.
   const DEFAULT_SETTINGS = {
     version: 4,
     parentName: "",
@@ -17,6 +18,7 @@
   };
 
   function normalizeSettings(value) {
+    // Treat stored values as untrusted input and rebuild only the settings this app uses.
     const settings = value && typeof value === "object" ? value : {};
     const contacts = Array.isArray(settings.trustedContacts)
       ? settings.trustedContacts
@@ -64,6 +66,7 @@
   }
 
   async function readSettings() {
+    // Chrome storage is local to this browser profile; this prototype does not sync settings.
     const stored = await chrome.storage.local.get(STORAGE_KEY);
     return normalizeSettings(stored[STORAGE_KEY]);
   }

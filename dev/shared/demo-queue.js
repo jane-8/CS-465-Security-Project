@@ -1,4 +1,5 @@
 (() => {
+  // localStorage lets the fake inbox and portal share demo requests in one browser profile.
   const STORAGE_KEY = "email-warning-demo-review-queue";
 
   function createId() {
@@ -6,6 +7,7 @@
   }
 
   function read() {
+    // Ignore malformed saved data and add IDs to older demo requests when needed.
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       if (!Array.isArray(saved)) return [];
@@ -30,6 +32,7 @@
   }
 
   function add(request) {
+    // New requests appear first so the most recent item is easy to find.
     if (!request || typeof request !== "object") throw new TypeError("Request is required.");
     const requests = read();
     requests.unshift({ ...request, id: createId() });

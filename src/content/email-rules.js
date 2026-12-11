@@ -1,8 +1,10 @@
 (() => {
+  // These are simple wording clues, not a classifier or proof that an email is malicious.
   const ACTION_REQUEST_PATTERN = /\b(?:please|you need to|you must|you should)\b.{0,50}\b(?:click|open|visit|check|verify|confirm|update|pay|send|transfer|reply|call|download|sign in|log in|enter|provide)\b/i;
   const URGENCY_PATTERN = /\b(?:act quickly|respond immediately|reply immediately|within \d+ hours?)\b/i;
 
   function getSummary(emailContext) {
+    // Choose a simple prompt based on a few recognizable topics in the subject and body.
     const text = `${emailContext?.subject || ""} ${emailContext?.bodyText || emailContext?.excerpt || ""}`
       .toLowerCase();
 
@@ -32,6 +34,7 @@
     );
 
     const reasons = [];
+    // Sender recognition suppresses only the unfamiliar-sender clue; message wording is still checked.
     // Missing sender information is inconclusive, so do not label it unknown.
     if (senderEmail && !senderIsKnown) reasons.push("sender is not a known contact");
     const bodyText = String(emailContext.bodyText || emailContext.excerpt || "");

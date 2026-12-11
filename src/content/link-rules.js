@@ -1,5 +1,5 @@
 (() => {
-  // This list is intentionally small and is a clue list, not a full shortener registry.
+  // These URL patterns are lightweight clues, not a reputation service or full shortener registry.
   const SHORTENER_HOSTS = new Set([
     "bit.ly",
     "buff.ly",
@@ -38,6 +38,7 @@
   }
 
   function hasExternalRedirectParameter(destination) {
+    // Inspect only named URL parameters; never follow or resolve the redirect.
     for (const [key, value] of destination.searchParams) {
       if (!REDIRECT_PARAMETER_NAMES.has(key.toLowerCase())) continue;
       try {
@@ -56,6 +57,7 @@
   }
 
   function getReasons(anchor) {
+    // Parse the browser-resolved href so relative links are checked as their actual destination.
     let destination;
     try {
       destination = new URL(anchor.href);

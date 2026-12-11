@@ -1,3 +1,4 @@
+/* Lock the mail page behind the pause dialog while keeping the dialog itself scrollable. */
 .email-link-warning-scroll-lock {
   overflow: hidden !important;
 }
@@ -75,6 +76,7 @@
   line-height: 1.45;
 }
 
+/* Give the explanation and destination their own visual groups inside the dialog. */
 .email-link-warning-reason {
   margin: 0 0 16px;
   padding: 14px 16px;
@@ -226,6 +228,7 @@
   margin-top: 6px;
 }
 
+/* Keep shared-detail checkboxes and their previews readable on narrow screens. */
 .email-link-warning-share-fields {
   box-sizing: border-box;
   min-width: 0;

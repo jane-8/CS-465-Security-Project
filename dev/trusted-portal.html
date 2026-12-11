@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="trusted-portal.css?v=separated-details-2">
   </head>
   <body>
+    <!-- This portal is a local demo view; its queue lives in this browser's localStorage. -->
     <header class="portal-header">
       <div>
         <h1>Trusted person’s portal</h1>
@@ -19,7 +20,8 @@
         <p><strong>Local demo only.</strong> Requests are stored in this browser profile. The Alex and Jamie options are simulated identities and do not change the name saved in setup. This page does not send a notification or contact the trusted person.</p>
       </section>
 
-      <section class="review-queue" aria-labelledby="queue-title" aria-live="polite">
+        <!-- Requests are local demo records; review status is not an email safety verdict. -->
+        <section class="review-queue" aria-labelledby="queue-title" aria-live="polite">
         <h2 id="queue-title" tabindex="-1">Requests to review</h2>
         <p class="queue-intro">Read the details the person chose to share. A review is a reminder that you checked the request, not a verdict that the email is safe.</p>
         <aside class="queue-delete-note" role="note" aria-label="What happens when you delete a request">
@@ -36,6 +38,7 @@
       </footer>
     </main>
 
+    <!-- Both demo pages load the same queue helper before their page-specific code. -->
     <script src="shared/demo-queue.js"></script>
     <script src="trusted-portal.js?v=separated-details-5"></script>
   </body>

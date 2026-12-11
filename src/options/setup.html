@@ -8,6 +8,7 @@
   </head>
   <body>
     <main class="setup-page">
+      <!-- Setup saves local preferences only; the prototype does not contact trusted people. -->
       <header class="page-header">
         <p class="eyebrow">Email Link Warning</p>
         <h1>Set up trusted help</h1>
@@ -33,6 +34,7 @@
           </div>
         </section>
 
+        <!-- Trusted reviewers and known senders are separate lists with different purposes. -->
         <section class="setup-section" aria-labelledby="contacts-title">
           <div class="section-heading">
             <h2 id="contacts-title">Trusted people</h2>
@@ -85,6 +87,7 @@
           </fieldset>
         </section>
 
+        <!-- The parent can choose what details are eligible to share with a review request. -->
         <section class="setup-section" aria-labelledby="sharing-title">
           <div class="section-heading">
             <h2 id="sharing-title">Details to include when asking for help</h2>
@@ -143,6 +146,7 @@
         <p>Later versions can connect email systems through separate adapters. This setup stores preferences independently from the local fake inbox.</p>
       </footer>
     </main>
+    <!-- Load shared settings helpers before the page-specific form code. -->
     <script src="../shared/settings.js"></script>
     <script src="setup.js"></script>
   </body>

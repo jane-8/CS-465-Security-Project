@@ -1,3 +1,4 @@
+/* Base styles for the local trusted-person demo portal. */
 :root {
   color: #202124;
   background: #f5f7fa;
@@ -101,6 +102,7 @@ textarea {
   background: #f9fafb;
 }
 
+/* Pending and completed cards use different tints so status is visible at a glance. */
 .queue-card-pending {
   border-color: #e3c98f;
   background: #fffaf0;
@@ -181,6 +183,7 @@ textarea {
   padding: 0;
 }
 
+/* Each shared value gets a card; excerpts and links use the full row width. */
 .queue-detail {
   min-width: 0;
   padding: 12px 14px;
@@ -257,6 +260,7 @@ textarea {
   font-size: 13px;
 }
 
+/* Keep controls large enough to click and make keyboard focus easy to see. */
 .queue-action,
 .queue-clear,
 .portal-back {

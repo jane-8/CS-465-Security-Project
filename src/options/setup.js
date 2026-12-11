@@ -14,12 +14,14 @@ const knownSenderError = document.querySelector("#known-sender-error");
 const saveStatus = document.querySelector("#save-status");
 let settings = EmailLinkWarningSettings.normalizeSettings();
 
+// IDs connect each saved contact to its radio button and primary-contact setting.
 function createId() {
   if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
   return `contact-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 function renderContacts() {
+  // Build DOM nodes and assign user-entered strings as text, rather than HTML.
   contactsList.replaceChildren();
   emptyContacts.hidden = settings.trustedContacts.length > 0;
 
@@ -92,6 +94,7 @@ function showContactError(message) {
 }
 
 document.querySelector("#add-contact").addEventListener("click", () => {
+  // Validate a contact before adding it to the in-memory settings being edited.
   const name = nameInput.value.trim();
   const email = emailInput.value.trim();
   if (!name || !email || !emailInput.validity.valid) {
@@ -178,6 +181,7 @@ contactsList.addEventListener("click", (event) => {
 });
 
 form.addEventListener("submit", async (event) => {
+  // Save all form choices together so unsaved edits are not partially persisted.
   event.preventDefault();
   if (nameInput.value.trim() || emailInput.value.trim()) {
     showContactError("Choose Add person before saving this contact.");

@@ -1,3 +1,4 @@
+// The toolbar popup changes the master warning switch and links to full setup.
 const enabledInput = document.querySelector("#enabled");
 const status = document.querySelector("#status");
 const trustedStatus = document.querySelector("#trusted-status");

@@ -1,4 +1,5 @@
 (() => {
+  // Keep provider detection in one place; each adapter returns the same context shape.
   const OUTLOOK_HOSTS = new Set([
     "outlook.live.com",
     "outlook.office.com",
@@ -6,6 +7,7 @@
   ]);
 
   function getContext(anchor) {
+    // The demo adapter is deliberately limited to its one local test page.
     if (location.hostname === "127.0.0.1" && location.pathname === "/dev/test-page.html") {
       return globalThis.EmailLinkWarningDemoInboxAdapter?.getContext(anchor) || null;
     }

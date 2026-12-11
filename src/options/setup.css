@@ -1,3 +1,4 @@
+/* Shared base styles for the first-run setup form. */
 :root {
   color: #202124;
   background: #f5f7fa;
@@ -92,6 +93,7 @@ footer p {
   margin-bottom: 18px;
 }
 
+/* Contact lists and entry fields use cards to keep settings distinct. */
 .contacts-list {
   display: grid;
   gap: 10px;
@@ -232,6 +234,7 @@ footer p {
   font-size: 14px;
 }
 
+/* Form feedback and keyboard focus styles keep setup usable without a mouse. */
 .form-actions {
   padding: 0 4px;
 }
