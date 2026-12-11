@@ -34,7 +34,7 @@
 
 .email-link-warning-dialog h2 {
   margin: 0 0 12px;
-  color: #2f5d62;
+  color: #633547;
   font-size: 24px;
   line-height: 1.3;
 }
@@ -67,11 +67,11 @@
 .email-link-warning-dialog .email-link-warning-context-banner {
   margin: 0 0 16px;
   padding: 12px 14px;
-  border: 1px solid #c8dfe3;
-  border-inline-start: 4px solid #5c929b;
+  border: 1px solid #e8bdca;
+  border-inline-start: 4px solid #bd6882;
   border-radius: 7px;
-  background: #eff7f8;
-  color: #294c52;
+  background: #fff4f7;
+  color: #50333e;
   font-size: 17px;
   line-height: 1.45;
 }
@@ -79,40 +79,136 @@
 /* The demo bunny is an optional, inline prompt that opens the same pause screen. */
 .email-link-warning-demo-nudge {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-end;
+  gap: 0;
   width: fit-content;
   max-width: min(100%, 440px);
   margin: 10px 0 14px;
-  padding: 10px 14px;
-  border: 1px solid #e8bdca;
-  border-radius: 12px;
-  background: #fff7f9;
-  color: #512b3b;
-  font: 600 15px/1.4 Arial, sans-serif;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
-  animation: email-link-warning-bunny-hop 700ms ease-out 1;
 }
 
-.email-link-warning-demo-nudge:hover {
-  border-color: #d998ad;
+.email-link-warning-demo-bubble {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 11px 15px;
+  border: 1px solid #df9fb4;
+  border-radius: 15px 15px 15px 4px;
   background: #fff0f4;
+  color: #512b3b;
+  box-shadow: 0 2px 5px rgb(81 43 59 / 8%);
+  font: 500 15px/1.4 Arial, sans-serif;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+/* A small rotated square makes the bubble point toward the bunny. */
+.email-link-warning-demo-bubble::before {
+  position: absolute;
+  top: 24px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border-bottom: 1px solid #df9fb4;
+  border-left: 1px solid #df9fb4;
+  background: #fff0f4;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.email-link-warning-demo-nudge:hover .email-link-warning-demo-bubble,
+.email-link-warning-demo-nudge:focus-visible .email-link-warning-demo-bubble {
+  border-color: #ce7896;
+  background: #ffe5ed;
+}
+
+.email-link-warning-demo-nudge:hover .email-link-warning-demo-bubble::before,
+.email-link-warning-demo-nudge:focus-visible .email-link-warning-demo-bubble::before {
+  border-color: #ce7896;
+  background: #ffe5ed;
 }
 
 .email-link-warning-demo-nudge:focus-visible {
+  border-radius: 8px;
   outline: 3px solid #8e5268;
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 
 .email-link-warning-demo-bunny {
   flex: 0 0 auto;
-  font-size: 28px;
-  line-height: 1;
+  width: 58px;
+  height: 68px;
+  margin-right: 4px;
+  overflow: visible;
+  animation: email-link-warning-bunny-hop 700ms ease-out 1;
 }
 
 .email-link-warning-demo-nudge-copy {
   min-width: 0;
+}
+
+.email-link-warning-demo-nudge-action {
+  color: #99415f;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.email-link-warning-demo-companion {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin: -2px 0 14px;
+}
+
+.email-link-warning-demo-companion-bunny {
+  flex: 0 0 auto;
+  width: 45px;
+  height: 55px;
+  margin: 0 0 2px;
+}
+
+.email-link-warning-demo-bubble-stack {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  max-width: 360px;
+}
+
+.email-link-warning-dialog .email-link-warning-demo-companion-bubble {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid #df9fb4;
+  border-radius: 14px 14px 14px 4px;
+  background: #fff0f4;
+  color: #512b3b;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.email-link-warning-dialog .email-link-warning-demo-support-bubble::before {
+  position: absolute;
+  top: 20px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border-bottom: 1px solid #df9fb4;
+  border-left: 1px solid #df9fb4;
+  background: #fff7f9;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.email-link-warning-dialog .email-link-warning-demo-support-bubble {
+  justify-self: start;
+  background: #fff7f9;
 }
 
 @keyframes email-link-warning-bunny-hop {
@@ -125,21 +221,21 @@
 .email-link-warning-reason {
   margin: 0 0 16px;
   padding: 14px 16px;
-  border-inline-start: 4px solid #667085;
-  background: #f2f4f7;
+  border-inline-start: 4px solid #bd6882;
+  background: #fff7f9;
 }
 
 .email-link-warning-destination {
   margin: 0 0 16px;
   padding: 14px 16px;
-  border: 1px solid #c9d9d7;
+  border: 1px solid #e8bdca;
   border-radius: 8px;
-  background: #f2f8f7;
+  background: #fff7f9;
 }
 
 .email-link-warning-destination h3 {
   margin: 0 0 4px;
-  color: #24494d;
+  color: #71384e;
   font-size: 16px;
   line-height: 1.4;
 }
@@ -202,21 +298,21 @@
   width: 26px;
   height: 26px;
   place-items: center;
-  border: 1px solid #98a2b3;
+  border: 1px solid #cf93a7;
   border-radius: 50%;
   background: #fff;
-  color: #2f5d62;
+  color: #873a57;
   font: 700 18px/1 Arial, sans-serif;
 }
 
 .email-link-warning-info-button:hover > span,
 .email-link-warning-info-button:focus-visible > span {
-  border-color: #475467;
-  background: #eaecf0;
+  border-color: #bd6882;
+  background: #fff0f4;
 }
 
 .email-link-warning-info-button:focus-visible {
-  outline: 3px solid #101828;
+  outline: 3px solid #873a57;
   outline-offset: 2px;
 }
 
@@ -254,13 +350,13 @@
   width: fit-content;
   min-height: 32px;
   padding: 4px 0;
-  color: #155eef;
+  color: #873a57;
   font-weight: 600;
   cursor: pointer;
 }
 
 .email-link-warning-details summary:focus-visible {
-  outline: 3px solid #101828;
+  outline: 3px solid #873a57;
   outline-offset: 3px;
 }
 
@@ -281,7 +377,7 @@
   overflow-y: auto;
   margin: 16px 0;
   padding: 12px 14px;
-  border: 1px solid #d0d5dd;
+  border: 1px solid #e5c1cc;
   border-radius: 8px;
 }
 
@@ -294,7 +390,7 @@
 .email-link-warning-share-field + .email-link-warning-share-field {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #eaecf0;
+  border-top: 1px solid #f1dce3;
 }
 
 .email-link-warning-share-label {
@@ -311,7 +407,7 @@
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
-  accent-color: #2f5d62;
+  accent-color: #99415f;
 }
 
 .email-link-warning-share-value {
@@ -346,53 +442,53 @@
 .email-link-warning-actions button {
   min-height: 52px;
   padding: 12px 16px;
-  border: 2px solid #3b6f86;
+  border: 2px solid #873a57;
   border-radius: 8px;
-  background: #3b6f86;
+  background: #873a57;
   color: #fff;
   font: 600 17px/1.3 Arial, sans-serif;
   cursor: pointer;
 }
 
 .email-link-warning-actions button:not(.email-link-warning-continue):hover {
-  border-color: #315e73;
-  background: #315e73;
+  border-color: #713047;
+  background: #713047;
 }
 
 .email-link-warning-actions button.email-link-warning-ask,
 .email-link-warning-actions button.email-link-warning-primary {
-  border-color: #3b6f86;
-  background: #3b6f86;
+  border-color: #873a57;
+  background: #873a57;
   color: #fff;
 }
 
 .email-link-warning-actions button.email-link-warning-ask:hover,
 .email-link-warning-actions button.email-link-warning-primary:hover {
-  border-color: #315e73;
-  background: #315e73;
+  border-color: #713047;
+  background: #713047;
 }
 
 .email-link-warning-actions button.email-link-warning-back {
-  border-color: #b7cccf;
-  background: #f2f8f7;
-  color: #24494d;
+  border-color: #d99db2;
+  background: #fff0f4;
+  color: #633547;
 }
 
 .email-link-warning-actions button.email-link-warning-back:hover {
-  border-color: #8eafb2;
-  background: #e5f1ef;
+  border-color: #c87d98;
+  background: #ffe5ed;
 }
 
 .email-link-warning-actions button:focus-visible {
-  outline: 3px solid #101828;
+  outline: 3px solid #873a57;
   outline-offset: 3px;
 }
 
 .email-link-warning-actions .email-link-warning-continue {
   min-height: 44px;
-  border-color: #98a2b3;
+  border-color: #cf93a7;
   background: #fff;
-  color: #344054;
+  color: #71384e;
   font-size: 15px;
 }
 
@@ -402,7 +498,11 @@
     scroll-behavior: auto;
   }
 
-  .email-link-warning-demo-nudge {
+  .email-link-warning-demo-bubble {
+    transition: none;
+  }
+
+  .email-link-warning-demo-bunny {
     animation: none;
   }
 }

@@ -9,16 +9,25 @@
       .toLowerCase();
 
     if (/\b(package|parcel|delivery|tracking)\b/.test(text)) {
-      return "This message is about a package.";
+      if (/\b(check|track|view|open)\b.{0,45}\b(delivery|package|parcel|tracking|details)\b/.test(text)) {
+        return "This email is about a package and asks you to check the delivery details.";
+      }
+      return "This email is about a package.";
     }
     if (/\b(invitation|invite|document|shared file|shared item)\b/.test(text)) {
-      return "This message is about an invitation or shared item.";
+      if (/\b(open|view|review|download)\b.{0,45}\b(invitation|invite|document|file|item)\b/.test(text)) {
+        return "This email is about a shared item and asks you to open it.";
+      }
+      return "This email is about an invitation or shared item.";
     }
     if (/\b(pay|payment|invoice|bill)\b/.test(text)) {
-      return "This message asks you to review a bill.";
+      if (/\b(review|pay|check|open)\b.{0,45}\b(payment|invoice|bill|receipt)\b/.test(text)) {
+        return "This email is about a bill and asks you to review it.";
+      }
+      return "This email is about a bill.";
     }
     if (/\b(sign in|log in|login|verify your account|account alert|account problem)\b/.test(text)) {
-      return "This message asks you to sign in to fix an account problem.";
+      return "This email is about an account and asks you to sign in.";
     }
 
     return "";

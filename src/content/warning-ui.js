@@ -54,19 +54,32 @@
       "Pressure to act quickly can make it harder to pause and check. Urgency alone does not prove a message is unsafe.",
   };
   const REASON_GUIDANCE = {
-    "not using HTTPS": "The connection is not marked secure. Check with {trustedPerson} before entering details.",
-    "contains login information": "Extra sign-in text can make the real website harder to recognize. You can ask for help checking it.",
-    "uses an internationalized domain name": "Some letters may look familiar but lead to a different website. It may help to check with {trustedPerson}.",
-    "uses an IP address instead of a domain name": "A number instead of a familiar website name can be hard to recognize. You can ask {trustedPerson} to check it.",
-    "displayed address does not match destination": "The words shown and the website it opens are different. Check before opening it.",
-    "link includes another website address": "This link may lead to another website. You can ask {trustedPerson} to check it.",
-    "uses a known link shortener": "This short link hides its final destination. It may help to check before opening it.",
-    "displayed address is malformed": "The address shown in the message is unclear. You can go back or ask for help checking it.",
-    "uses an unexpected link type": "This is not a regular website address. You can go back and ask {trustedPerson}.",
-    "destination could not be read": "I couldn't read this website address clearly. It may help to ask {trustedPerson}.",
-    "sender is not a known contact": "It might be worth asking {trustedPerson} to check before you reply.",
-    "message asks you to take an action": "The email asks you to do something. You can pause and check before acting.",
-    "message asks you to act quickly": "You can take your time and check before responding.",
+    "not using HTTPS":
+      "The connection is not marked secure. Check with {trustedPerson} before entering details.",
+    "contains login information":
+      "Extra sign-in text can make the real website harder to recognize. You can ask for help checking it.",
+    "uses an internationalized domain name":
+      "Some letters may look familiar but lead to a different website. It may help to check with {trustedPerson}.",
+    "uses an IP address instead of a domain name":
+      "A number instead of a familiar website name can be hard to recognize. You can ask {trustedPerson} to check it.",
+    "displayed address does not match destination":
+      "The words shown and the website it opens are different. Check before opening it.",
+    "link includes another website address":
+      "This link may lead to another website. You can ask {trustedPerson} to check it.",
+    "uses a known link shortener":
+      "This short link hides its final destination. It may help to check before opening it.",
+    "displayed address is malformed":
+      "The address shown in the message is unclear. You can go back or ask for help checking it.",
+    "uses an unexpected link type":
+      "This is not a regular website address. You can go back and ask {trustedPerson}.",
+    "destination could not be read":
+      "I couldn't read this website address clearly. It may help to ask {trustedPerson}.",
+    "sender is not a known contact":
+      "It might be worth asking {trustedPerson} to check before you reply.",
+    "message asks you to take an action":
+      "The email asks you to do something. You can pause and check before acting.",
+    "message asks you to act quickly":
+      "You can take your time and check before responding.",
   };
   const REASON_PRIORITY = [
     "message asks you to take an action",
@@ -97,8 +110,10 @@
     text.textContent = REASON_COPY[reasonCode] || reasonCode;
     const guidance = document.createElement("p");
     guidance.className = "email-link-warning-reason-guidance";
-    guidance.textContent = (REASON_GUIDANCE[reasonCode] || "You can pause and ask {trustedPerson} to check.")
-      .replaceAll("{trustedPerson}", trustedPerson || "someone you trust");
+    guidance.textContent = (
+      REASON_GUIDANCE[reasonCode] ||
+      "You can pause and ask {trustedPerson} to check."
+    ).replaceAll("{trustedPerson}", trustedPerson || "someone you trust");
     reasonCopy.append(text, guidance);
 
     const info = document.createElement("span");
@@ -120,7 +135,8 @@
     tooltip.id = tooltipId;
     tooltip.className = "email-link-warning-tooltip";
     tooltip.setAttribute("role", "tooltip");
-    tooltip.textContent = REASON_INFO[reasonCode] ||
+    tooltip.textContent =
+      REASON_INFO[reasonCode] ||
       "This is one of the clues checked by the prototype. It does not prove that a message is unsafe.";
 
     info.append(button, tooltip);
@@ -131,7 +147,10 @@
   function createDestinationPreview(anchor) {
     const preview = document.createElement("section");
     preview.className = "email-link-warning-destination";
-    preview.setAttribute("aria-labelledby", "email-link-warning-destination-title");
+    preview.setAttribute(
+      "aria-labelledby",
+      "email-link-warning-destination-title",
+    );
 
     const title = document.createElement("h3");
     title.id = "email-link-warning-destination-title";
@@ -141,7 +160,10 @@
     let destinationText = "The website address could not be read.";
     try {
       const destination = new URL(anchor.href, document.baseURI);
-      if (destination.protocol === "http:" || destination.protocol === "https:") {
+      if (
+        destination.protocol === "http:" ||
+        destination.protocol === "https:"
+      ) {
         destinationText = destination.host || destination.hostname;
       } else {
         destinationText = "This link does not go to a standard website.";
@@ -167,7 +189,9 @@
     // Only offer a continue button for ordinary web links, not script or custom schemes.
     try {
       const destination = new URL(anchor.href, document.baseURI);
-      return destination.protocol === "http:" || destination.protocol === "https:";
+      return (
+        destination.protocol === "http:" || destination.protocol === "https:"
+      );
     } catch {
       return false;
     }
@@ -187,29 +211,145 @@
     return option;
   }
 
+  // Draw the small bunny from bundled vector shapes so it has no external image dependency.
+  function createDemoBunnyAvatar(className = "email-link-warning-demo-bunny") {
+    const bunny = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    bunny.classList.add(className);
+    bunny.setAttribute("viewBox", "0 0 76 88");
+    bunny.setAttribute("aria-hidden", "true");
+    bunny.setAttribute("focusable", "false");
+
+    const svgShape = (tag, attributes) => {
+      const shape = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      Object.entries(attributes).forEach(([name, value]) =>
+        shape.setAttribute(name, value),
+      );
+      return shape;
+    };
+    bunny.append(
+      svgShape("ellipse", {
+        cx: "25",
+        cy: "22",
+        rx: "9",
+        ry: "21",
+        fill: "#fffdfd",
+        stroke: "#87556a",
+        "stroke-width": "2",
+        transform: "rotate(-9 25 22)",
+      }),
+      svgShape("ellipse", {
+        cx: "51",
+        cy: "21",
+        rx: "9",
+        ry: "21",
+        fill: "#fffdfd",
+        stroke: "#87556a",
+        "stroke-width": "2",
+        transform: "rotate(9 51 21)",
+      }),
+      svgShape("ellipse", {
+        cx: "25",
+        cy: "22",
+        rx: "4",
+        ry: "13",
+        fill: "#ec9eb7",
+        transform: "rotate(-9 25 22)",
+      }),
+      svgShape("ellipse", {
+        cx: "51",
+        cy: "21",
+        rx: "4",
+        ry: "13",
+        fill: "#ec9eb7",
+        transform: "rotate(9 51 21)",
+      }),
+      svgShape("ellipse", {
+        cx: "38",
+        cy: "67",
+        rx: "22",
+        ry: "17",
+        fill: "#fffdfd",
+        stroke: "#87556a",
+        "stroke-width": "2",
+      }),
+      svgShape("circle", {
+        cx: "38",
+        cy: "43",
+        r: "23",
+        fill: "#fffdfd",
+        stroke: "#87556a",
+        "stroke-width": "2",
+      }),
+      svgShape("ellipse", {
+        cx: "25",
+        cy: "80",
+        rx: "10",
+        ry: "5",
+        fill: "#fffdfd",
+        stroke: "#87556a",
+        "stroke-width": "2",
+      }),
+      svgShape("ellipse", {
+        cx: "51",
+        cy: "80",
+        rx: "10",
+        ry: "5",
+        fill: "#fffdfd",
+        stroke: "#87556a",
+        "stroke-width": "2",
+      }),
+      svgShape("circle", { cx: "30", cy: "42", r: "2.5", fill: "#49363e" }),
+      svgShape("circle", { cx: "46", cy: "42", r: "2.5", fill: "#49363e" }),
+      svgShape("ellipse", {
+        cx: "38",
+        cy: "49",
+        rx: "3",
+        ry: "2",
+        fill: "#bd5f7d",
+      }),
+      svgShape("circle", { cx: "22", cy: "51", r: "4", fill: "#f4c2d0" }),
+      svgShape("circle", { cx: "54", cy: "51", r: "4", fill: "#f4c2d0" }),
+      svgShape("path", {
+        d: "M38 51 Q35 56 32 53 M38 51 Q41 56 44 53",
+        fill: "none",
+        stroke: "#87556a",
+        "stroke-width": "1.5",
+        "stroke-linecap": "round",
+      }),
+    );
+    return bunny;
+  }
+
   // Add a demo-only, keyboard-accessible mascot button beside the suspicious link.
   function addDemoBunnyNudge(anchor, onSelect) {
     const demoMessage = anchor.closest("[data-demo-email]");
-    if (!demoMessage || demoMessage.querySelector(".email-link-warning-demo-nudge")) return;
+    if (
+      !demoMessage ||
+      demoMessage.querySelector(".email-link-warning-demo-nudge")
+    )
+      return;
 
     const button = document.createElement("button");
     button.type = "button";
     button.className = "email-link-warning-demo-nudge";
     button.setAttribute(
       "aria-label",
-      "Bunny says this link may need a closer look. Select to learn more.",
+      "Bunny says this link may need a closer look. Select to check it together.",
     );
 
-    const bunny = document.createElement("span");
-    bunny.className = "email-link-warning-demo-bunny";
-    bunny.setAttribute("aria-hidden", "true");
-    bunny.textContent = "🐰";
+    const bunny = createDemoBunnyAvatar();
 
+    const bubble = document.createElement("span");
+    bubble.className = "email-link-warning-demo-bubble";
     const message = document.createElement("span");
     message.className = "email-link-warning-demo-nudge-copy";
-    message.textContent = "Oh! This link may need a closer look. Let's learn about it together!";
+    message.textContent = "Oh! This link may need a closer look.";
+    const action = document.createElement("span");
+    action.className = "email-link-warning-demo-nudge-action";
+    action.textContent = "Let's check it together";
+    bubble.append(message, action);
 
-    button.append(bunny, message);
+    button.append(bunny, bubble);
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -220,29 +360,69 @@
     linkBlock.insertAdjacentElement("afterend", button);
   }
 
-  function getShareFieldOptions(reviewRequest, reasons = reviewRequest.reasons) {
+  // Show the main alert and trusted-help sentence as separate bunny speech bubbles in the fake inbox.
+  function createDemoBunnyMessage(
+    anchor,
+    messageBubble,
+    supportBubble,
+    dialog,
+  ) {
+    if (!anchor.closest("[data-demo-email]")) return null;
+
+    const companion = document.createElement("div");
+    companion.className = "email-link-warning-demo-companion";
+    const bunny = createDemoBunnyAvatar(
+      "email-link-warning-demo-companion-bunny",
+    );
+    messageBubble.classList.add("email-link-warning-demo-companion-bubble");
+    supportBubble.className =
+      "email-link-warning-demo-companion-bubble email-link-warning-demo-support-bubble";
+
+    const bubbleStack = document.createElement("div");
+    bubbleStack.className = "email-link-warning-demo-bubble-stack";
+    bubbleStack.append(messageBubble, supportBubble);
+    companion.append(bunny, bubbleStack);
+    dialog.setAttribute(
+      "aria-describedby",
+      "email-link-warning-email-subject email-link-warning-description email-link-warning-support",
+    );
+    return companion;
+  }
+
+  function getShareFieldOptions(
+    reviewRequest,
+    reasons = reviewRequest.reasons,
+  ) {
     // One shared list keeps the preview checkboxes and saved request fields in sync.
     return [
       ["sender", "Sender", reviewRequest.sender],
       ["subject", "Subject", reviewRequest.subject],
       ["excerpt", "Message excerpt", reviewRequest.excerpt],
-      ["link", "Link shown and destination", `${reviewRequest.linkText}\n${reviewRequest.linkDestination}`],
-      ["reasons", "Reasons for concern", reasons
-        .map((code) => REASON_COPY[code] || code)
-        .join("\n")],
+      [
+        "link",
+        "Link shown and destination",
+        `${reviewRequest.linkText}\n${reviewRequest.linkDestination}`,
+      ],
+      [
+        "reasons",
+        "Reasons for concern",
+        reasons.map((code) => REASON_COPY[code] || code).join("\n"),
+      ],
     ];
   }
 
   function dispatchReviewRequest(reviewRequest, selectedFields) {
     // This event is consumed by the local fake inbox; live Gmail/Outlook requests are not sent.
-    window.dispatchEvent(new CustomEvent("email-link-warning-demo-review", {
-      detail: JSON.stringify({
-        parentName: reviewRequest.parentName,
-        trustedPerson: reviewRequest.trustedPerson,
-        createdAt: new Date().toISOString(),
-        fields: selectedFields,
+    window.dispatchEvent(
+      new CustomEvent("email-link-warning-demo-review", {
+        detail: JSON.stringify({
+          parentName: reviewRequest.parentName,
+          trustedPerson: reviewRequest.trustedPerson,
+          createdAt: new Date().toISOString(),
+          fields: selectedFields,
+        }),
       }),
-    }));
+    );
   }
 
   function getConfiguredShareFields(reviewRequest) {
@@ -253,7 +433,14 @@
     );
   }
 
-  function showPauseScreen(anchor, reasons, onContinue, reviewRequest, summary, emailSubject) {
+  function showPauseScreen(
+    anchor,
+    reasons,
+    onContinue,
+    reviewRequest,
+    summary,
+    emailSubject,
+  ) {
     // Present clues in the product's chosen order rather than rule-discovery order.
     const orderedReasons = [...new Set(reasons)].sort((a, b) => {
       const priorityA = REASON_PRIORITY.indexOf(a);
@@ -293,29 +480,34 @@
     const description = document.createElement("p");
     description.id = "email-link-warning-description";
     description.className = "email-link-warning-context-banner";
-    const messageSummary = summary || "This email or link has a detail worth checking.";
     const trustedPersonName = reviewRequest?.canSubmitRequest
       ? reviewRequest.trustedPerson
       : "";
-    const supportSummary = trustedPersonName
-      ? `${trustedPersonName} can help you check it.`
-      : reviewRequest
-        ? "Check with someone you trust to make sure you were expecting this link."
-        : "A trusted person has not been set up to help yet.";
-    description.textContent = `${messageSummary} ${supportSummary}`;
+    description.textContent =
+      summary || "This email or link has a detail worth checking.";
+
+    const supportBubble = document.createElement("p");
+    supportBubble.id = "email-link-warning-support";
+    supportBubble.textContent = trustedPersonName
+      ? `Were you expecting this email? If you're not sure, ask ${trustedPersonName} to check it with you.`
+      : "Were you expecting this email? If you're not sure, ask someone you trust to check it with you.";
 
     const moreDetails = document.createElement("details");
     moreDetails.className = "email-link-warning-details";
     const detailsSummary = document.createElement("summary");
     detailsSummary.id = "email-link-warning-details-summary";
-    detailsSummary.textContent = "Why was this paused?";
+    detailsSummary.textContent = "Why was this link flagged?";
     const reasonList = document.createElement("ul");
     orderedReasons.forEach((item) => {
       const listItem = document.createElement("li");
       listItem.append(createReasonContent(item, trustedPersonName));
       reasonList.append(listItem);
     });
-    moreDetails.append(detailsSummary, reasonList, createDestinationPreview(anchor));
+    moreDetails.append(
+      detailsSummary,
+      reasonList,
+      createDestinationPreview(anchor),
+    );
 
     const actions = document.createElement("div");
     actions.className = "email-link-warning-actions";
@@ -382,7 +574,19 @@
     actions.append(goBackOption);
     if (setupTrustedHelpOption) actions.append(setupTrustedHelpOption);
     if (continueOption) actions.append(continueOption);
-    dialog.append(title, emailSubjectLine, description, moreDetails);
+    dialog.append(title, emailSubjectLine);
+    const demoBunnyMessage = createDemoBunnyMessage(
+      anchor,
+      description,
+      supportBubble,
+      dialog,
+    );
+    if (demoBunnyMessage) dialog.append(demoBunnyMessage);
+    else {
+      description.textContent += ` ${supportBubble.textContent}`;
+      dialog.append(description);
+    }
+    dialog.append(moreDetails);
     dialog.append(actions);
     overlay.append(dialog);
     document.documentElement.classList.add("email-link-warning-scroll-lock");
@@ -464,18 +668,31 @@
 
       backButton.addEventListener("click", () => {
         close();
-        showPauseScreen(anchor, orderedReasons, onContinue, reviewRequest, summary, emailSubject);
+        showPauseScreen(
+          anchor,
+          orderedReasons,
+          onContinue,
+          reviewRequest,
+          summary,
+          emailSubject,
+        );
       });
       addButton.addEventListener("click", () => {
         const selectedFields = {};
-        fieldset.querySelectorAll(".email-link-warning-share-field").forEach((field) => {
-          const checkbox = field.querySelector("input");
-          if (checkbox.checked) {
-            const label = field.querySelector(".email-link-warning-share-label span").textContent;
-            const value = field.querySelector(".email-link-warning-share-value").textContent;
-            selectedFields[label] = value;
-          }
-        });
+        fieldset
+          .querySelectorAll(".email-link-warning-share-field")
+          .forEach((field) => {
+            const checkbox = field.querySelector("input");
+            if (checkbox.checked) {
+              const label = field.querySelector(
+                ".email-link-warning-share-label span",
+              ).textContent;
+              const value = field.querySelector(
+                ".email-link-warning-share-value",
+              ).textContent;
+              selectedFields[label] = value;
+            }
+          });
 
         dispatchReviewRequest(reviewRequest, selectedFields);
         showRequestSavedConfirmation();
@@ -489,8 +706,14 @@
       confirmation.className = "email-link-warning-dialog";
       confirmation.setAttribute("role", "alertdialog");
       confirmation.setAttribute("aria-modal", "true");
-      confirmation.setAttribute("aria-labelledby", "email-review-confirmation-title");
-      confirmation.setAttribute("aria-describedby", "email-review-confirmation-description");
+      confirmation.setAttribute(
+        "aria-labelledby",
+        "email-review-confirmation-title",
+      );
+      confirmation.setAttribute(
+        "aria-describedby",
+        "email-review-confirmation-description",
+      );
 
       const title = document.createElement("h2");
       title.id = "email-review-confirmation-title";
@@ -520,7 +743,9 @@
       closed = true;
       document.removeEventListener("keydown", handleKeydown, true);
       overlay.remove();
-      document.documentElement.classList.remove("email-link-warning-scroll-lock");
+      document.documentElement.classList.remove(
+        "email-link-warning-scroll-lock",
+      );
       document.body.classList.remove("email-link-warning-scroll-lock");
       if (anchor.isConnected) anchor.focus({ preventScroll: true });
     }
@@ -533,9 +758,15 @@
       }
       if (event.key !== "Tab") return;
 
-      const controls = [...dialog.querySelectorAll("button, summary, input")].filter((control) => {
+      const controls = [
+        ...dialog.querySelectorAll("button, summary, input"),
+      ].filter((control) => {
         const details = control.closest("details");
-        return !details || details.open || control.tagName.toLowerCase() === "summary";
+        return (
+          !details ||
+          details.open ||
+          control.tagName.toLowerCase() === "summary"
+        );
       });
       const first = controls[0];
       const last = controls[controls.length - 1];
@@ -557,7 +788,10 @@
     });
     askTrustedPerson?.addEventListener("click", () => {
       if (reviewRequest.shareMode === "one-tap") {
-        dispatchReviewRequest(reviewRequest, getConfiguredShareFields(reviewRequest));
+        dispatchReviewRequest(
+          reviewRequest,
+          getConfiguredShareFields(reviewRequest),
+        );
         showRequestSavedConfirmation();
         return;
       }
