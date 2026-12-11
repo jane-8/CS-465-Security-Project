@@ -211,20 +211,26 @@
     return option;
   }
 
-  // Add a demo-only, keyboard-accessible companion button beside the suspicious link.
-  function addDemoAvatarNudge(anchor, onSelect, avatarId) {
-    const demoMessage = anchor.closest("[data-demo-email]");
-    if (!demoMessage) return;
+  // Add a keyboard-accessible companion beneath a flagged link in the fake inbox or open Gmail message.
+  function addEmailAvatarNudge(anchor, onSelect, avatarId, source) {
+    if (source !== "demo-inbox" && source !== "gmail") return;
+    const messageBody = source === "demo-inbox"
+      ? anchor.closest("[data-demo-email]")
+      : anchor.closest(".a3s");
+    if (!messageBody) return;
+    const messageScope = source === "demo-inbox"
+      ? messageBody
+      : (messageBody.closest("[data-message-id], .adn") || messageBody);
 
     const avatar = EmailLinkWarningAvatars.list().find((item) => item.id === avatarId)
       || EmailLinkWarningAvatars.list()[0];
-    const existingNudge = demoMessage.querySelector(".email-link-warning-demo-nudge");
+    const existingNudge = messageScope.querySelector(".email-link-warning-avatar-nudge");
     if (existingNudge?.dataset.avatarId === avatar.id) return;
     existingNudge?.remove();
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `email-link-warning-demo-nudge email-link-warning-demo-nudge--${avatar.id}`;
+    button.className = `email-link-warning-avatar-nudge email-link-warning-avatar-nudge--${avatar.id}`;
     button.dataset.avatarId = avatar.id;
     button.setAttribute(
       "aria-label",
@@ -233,16 +239,16 @@
 
     const avatarImage = EmailLinkWarningAvatars.createAvatar(
       avatar.id,
-      "email-link-warning-demo-avatar",
+      "email-link-warning-avatar-illustration",
     );
 
     const bubble = document.createElement("span");
-    bubble.className = "email-link-warning-demo-bubble";
+    bubble.className = "email-link-warning-avatar-bubble";
     const message = document.createElement("span");
-    message.className = "email-link-warning-demo-nudge-copy";
+    message.className = "email-link-warning-avatar-nudge-copy";
     message.textContent = "Oh! This link may need a closer look.";
     const action = document.createElement("span");
-    action.className = "email-link-warning-demo-nudge-action";
+    action.className = "email-link-warning-avatar-nudge-action";
     action.textContent = "Let's check it together";
     bubble.append(message, action);
 
@@ -257,7 +263,7 @@
     linkBlock.insertAdjacentElement("afterend", button);
   }
 
-  // Show the warning and help prompt beside the chosen avatar in the fake inbox.
+  // Show the warning and help prompt beside the chosen avatar in the pause screen.
   function createDemoAvatarMessage(
     anchor,
     messageBubble,
@@ -265,8 +271,6 @@
     dialog,
     avatarId,
   ) {
-    if (!anchor.closest("[data-demo-email]")) return null;
-
     const companion = document.createElement("div");
     const avatar = EmailLinkWarningAvatars.normalizeId(avatarId);
     companion.className = `email-link-warning-demo-companion email-link-warning-demo-companion--${avatar}`;
@@ -715,5 +719,5 @@
     (askTrustedPerson || goBack).focus({ preventScroll: true });
   }
 
-  window.EmailLinkWarningUI = { addDemoAvatarNudge, showPauseScreen };
+  window.EmailLinkWarningUI = { addEmailAvatarNudge, showPauseScreen };
 })();

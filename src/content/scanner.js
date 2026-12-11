@@ -71,12 +71,13 @@
     const reasons = getReasons(anchor, emailContext);
     if (reasons.length === 0) return;
 
-    // Only the fake inbox gets an early, gentle nudge; Gmail and Outlook keep click-to-pause.
-    if (emailContext.source === "demo-inbox") {
-      EmailLinkWarningUI.addDemoAvatarNudge(
+    // The fake inbox and Gmail show an in-message prompt; Outlook keeps click-to-pause.
+    if (emailContext.source === "demo-inbox" || emailContext.source === "gmail") {
+      EmailLinkWarningUI.addEmailAvatarNudge(
         anchor,
         () => showPauseScreenForLink(anchor),
         extensionSettings.avatar,
+        emailContext.source,
       );
     }
 
