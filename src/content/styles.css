@@ -76,6 +76,51 @@
   line-height: 1.45;
 }
 
+/* The demo bunny is an optional, inline prompt that opens the same pause screen. */
+.email-link-warning-demo-nudge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: min(100%, 440px);
+  margin: 10px 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #e8bdca;
+  border-radius: 12px;
+  background: #fff7f9;
+  color: #512b3b;
+  font: 600 15px/1.4 Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  animation: email-link-warning-bunny-hop 700ms ease-out 1;
+}
+
+.email-link-warning-demo-nudge:hover {
+  border-color: #d998ad;
+  background: #fff0f4;
+}
+
+.email-link-warning-demo-nudge:focus-visible {
+  outline: 3px solid #8e5268;
+  outline-offset: 2px;
+}
+
+.email-link-warning-demo-bunny {
+  flex: 0 0 auto;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.email-link-warning-demo-nudge-copy {
+  min-width: 0;
+}
+
+@keyframes email-link-warning-bunny-hop {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-8px); }
+  65% { transform: translateY(0); }
+}
+
 /* Give the explanation and destination their own visual groups inside the dialog. */
 .email-link-warning-reason {
   margin: 0 0 16px;
@@ -355,5 +400,9 @@
   .email-link-warning-overlay,
   .email-link-warning-dialog {
     scroll-behavior: auto;
+  }
+
+  .email-link-warning-demo-nudge {
+    animation: none;
   }
 }

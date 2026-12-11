@@ -37,6 +37,31 @@
     };
   }
 
+  function showPauseScreenForLink(anchor, emailContext, reasons) {
+    if (!anchor.isConnected || !enabled) return;
+
+    const currentContext = emailContext || EmailLinkWarningEmailContext.getContext(anchor);
+    const currentReasons = reasons || getReasons(anchor, currentContext);
+    if (currentReasons.length === 0) return;
+
+    const reviewRequest = getReviewRequest(currentReasons, currentContext);
+    const summary = EmailLinkWarningEmailRules.getSummary(currentContext);
+    window.EmailLinkWarningUI.showPauseScreen(
+      anchor,
+      currentReasons,
+      (destination, target) => {
+        if (target === "_self") {
+          window.location.assign(destination);
+        } else {
+          window.open(destination, target, "noopener,noreferrer");
+        }
+      },
+      reviewRequest,
+      summary,
+      currentContext?.subject || "",
+    );
+  }
+
   function inspect(anchor) {
     if (!anchor.isConnected || !anchor.href) return;
     if (!enabled) return;
@@ -44,6 +69,11 @@
     const emailContext = EmailLinkWarningEmailContext.getContext(anchor);
     const reasons = getReasons(anchor, emailContext);
     if (reasons.length === 0) return;
+
+    // Only the fake inbox gets an early, gentle nudge; Gmail and Outlook keep click-to-pause.
+    if (emailContext.source === "demo-inbox") {
+      EmailLinkWarningUI.addDemoBunnyNudge(anchor, () => showPauseScreenForLink(anchor));
+    }
 
     if (checkedLinks.has(anchor)) return;
     checkedLinks.add(anchor);
@@ -55,22 +85,7 @@
       if (latestReasons.length === 0) return;
       event.preventDefault();
       event.stopPropagation();
-      const reviewRequest = getReviewRequest(latestReasons, latestEmailContext);
-      const summary = EmailLinkWarningEmailRules.getSummary(latestEmailContext);
-      window.EmailLinkWarningUI.showPauseScreen(
-        anchor,
-        latestReasons,
-        (destination, target) => {
-          if (target === "_self") {
-            window.location.assign(destination);
-          } else {
-            window.open(destination, target, "noopener,noreferrer");
-          }
-        },
-        reviewRequest,
-        summary,
-        latestEmailContext?.subject || "",
-      );
+      showPauseScreenForLink(anchor, latestEmailContext, latestReasons);
     }, true);
   }
 

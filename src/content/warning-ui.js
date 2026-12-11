@@ -187,6 +187,39 @@
     return option;
   }
 
+  // Add a demo-only, keyboard-accessible mascot button beside the suspicious link.
+  function addDemoBunnyNudge(anchor, onSelect) {
+    const demoMessage = anchor.closest("[data-demo-email]");
+    if (!demoMessage || demoMessage.querySelector(".email-link-warning-demo-nudge")) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "email-link-warning-demo-nudge";
+    button.setAttribute(
+      "aria-label",
+      "Bunny says this link may need a closer look. Select to learn more.",
+    );
+
+    const bunny = document.createElement("span");
+    bunny.className = "email-link-warning-demo-bunny";
+    bunny.setAttribute("aria-hidden", "true");
+    bunny.textContent = "🐰";
+
+    const message = document.createElement("span");
+    message.className = "email-link-warning-demo-nudge-copy";
+    message.textContent = "Oh! This link may need a closer look. Let's learn about it together!";
+
+    button.append(bunny, message);
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      onSelect();
+    });
+
+    const linkBlock = anchor.closest("p") || anchor;
+    linkBlock.insertAdjacentElement("afterend", button);
+  }
+
   function getShareFieldOptions(reviewRequest, reasons = reviewRequest.reasons) {
     // One shared list keeps the preview checkboxes and saved request fields in sync.
     return [
@@ -544,5 +577,5 @@
     (askTrustedPerson || goBack).focus({ preventScroll: true });
   }
 
-  window.EmailLinkWarningUI = { showPauseScreen };
+  window.EmailLinkWarningUI = { addDemoBunnyNudge, showPauseScreen };
 })();
