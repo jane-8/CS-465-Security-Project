@@ -71,8 +71,12 @@
     const reasons = getReasons(anchor, emailContext);
     if (reasons.length === 0) return;
 
-    // The fake inbox and Gmail show an in-message prompt; Outlook keeps click-to-pause.
-    if (emailContext.source === "demo-inbox" || emailContext.source === "gmail") {
+    // The fake inbox, Gmail, and Outlook show the prompt beside flagged links in message bodies.
+    if (
+      emailContext.source === "demo-inbox" ||
+      emailContext.source === "gmail" ||
+      emailContext.source === "outlook"
+    ) {
       EmailLinkWarningUI.addEmailAvatarNudge(
         anchor,
         () => showPauseScreenForLink(anchor),

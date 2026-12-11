@@ -78,6 +78,13 @@
 
 /* The inline avatar prompt opens the same pause screen in the fake inbox and Gmail. */
 .email-link-warning-avatar-nudge {
+  --nudge-border: #df9fb4;
+  --nudge-background: #fff0f4;
+  --nudge-text: #512b3b;
+  --nudge-accent: #99415f;
+  --nudge-hover-border: #ce7896;
+  --nudge-hover-background: #ffe5ed;
+  --nudge-focus: #8e5268;
   display: flex;
   align-items: flex-end;
   gap: 0;
@@ -99,10 +106,10 @@
   gap: 4px;
   min-width: 0;
   padding: 11px 15px;
-  border: 1px solid #df9fb4;
+  border: 1px solid var(--nudge-border);
   border-radius: 15px 15px 15px 4px;
-  background: #fff0f4;
-  color: #512b3b;
+  background: var(--nudge-background);
+  color: var(--nudge-text);
   box-shadow: 0 2px 5px rgb(81 43 59 / 8%);
   font: 500 15px/1.4 Arial, sans-serif;
   transition: background-color 140ms ease, border-color 140ms ease;
@@ -115,28 +122,28 @@
   left: -7px;
   width: 12px;
   height: 12px;
-  border-bottom: 1px solid #df9fb4;
-  border-left: 1px solid #df9fb4;
-  background: #fff0f4;
+  border-bottom: 1px solid var(--nudge-border);
+  border-left: 1px solid var(--nudge-border);
+  background: var(--nudge-background);
   content: "";
   transform: rotate(45deg);
 }
 
 .email-link-warning-avatar-nudge:hover .email-link-warning-avatar-bubble,
 .email-link-warning-avatar-nudge:focus-visible .email-link-warning-avatar-bubble {
-  border-color: #ce7896;
-  background: #ffe5ed;
+  border-color: var(--nudge-hover-border);
+  background: var(--nudge-hover-background);
 }
 
 .email-link-warning-avatar-nudge:hover .email-link-warning-avatar-bubble::before,
 .email-link-warning-avatar-nudge:focus-visible .email-link-warning-avatar-bubble::before {
-  border-color: #ce7896;
-  background: #ffe5ed;
+  border-color: var(--nudge-hover-border);
+  background: var(--nudge-hover-background);
 }
 
 .email-link-warning-avatar-nudge:focus-visible {
   border-radius: 8px;
-  outline: 3px solid #8e5268;
+  outline: 3px solid var(--nudge-focus);
   outline-offset: 4px;
 }
 
@@ -154,33 +161,33 @@
 }
 
 .email-link-warning-avatar-nudge-action {
-  color: #99415f;
+  color: var(--nudge-accent);
   font-size: 14px;
   font-weight: 700;
 }
 
-.email-link-warning-demo-companion {
+.email-link-warning-companion {
   display: flex;
   align-items: flex-end;
   gap: 6px;
   margin: -2px 0 14px;
 }
 
-.email-link-warning-demo-companion-avatar {
+.email-link-warning-companion-avatar {
   flex: 0 0 auto;
   width: 45px;
   height: 55px;
   margin: 0 0 2px;
 }
 
-.email-link-warning-demo-bubble-stack {
+.email-link-warning-bubble-stack {
   display: grid;
   gap: 7px;
   min-width: 0;
   max-width: 360px;
 }
 
-.email-link-warning-dialog .email-link-warning-demo-companion-bubble {
+.email-link-warning-dialog .email-link-warning-companion-bubble {
   position: relative;
   min-width: 0;
   margin: 0;
@@ -193,7 +200,7 @@
   line-height: 1.45;
 }
 
-.email-link-warning-dialog .email-link-warning-demo-support-bubble::before {
+.email-link-warning-dialog .email-link-warning-support-bubble::before {
   position: absolute;
   top: 20px;
   left: -6px;
@@ -206,128 +213,9 @@
   transform: rotate(45deg);
 }
 
-.email-link-warning-dialog .email-link-warning-demo-support-bubble {
+.email-link-warning-dialog .email-link-warning-support-bubble {
   justify-self: start;
   background: #fff7f9;
-}
-
-/* The dinosaur uses a teal variation while the shared companion layout stays the same. */
-.email-link-warning-avatar-nudge--dinosaur .email-link-warning-avatar-bubble {
-  border-color: #8bc9c1;
-  background: #e8f7f4;
-  color: #244f4c;
-}
-
-.email-link-warning-avatar-nudge--dinosaur .email-link-warning-avatar-bubble::before {
-  border-color: #8bc9c1;
-  background: #e8f7f4;
-}
-
-.email-link-warning-avatar-nudge--dinosaur:hover .email-link-warning-avatar-bubble,
-.email-link-warning-avatar-nudge--dinosaur:focus-visible .email-link-warning-avatar-bubble {
-  border-color: #5a9f97;
-  background: #d8f0eb;
-}
-
-.email-link-warning-avatar-nudge--dinosaur:hover .email-link-warning-avatar-bubble::before,
-.email-link-warning-avatar-nudge--dinosaur:focus-visible .email-link-warning-avatar-bubble::before {
-  border-color: #5a9f97;
-  background: #d8f0eb;
-}
-
-.email-link-warning-avatar-nudge--dinosaur .email-link-warning-avatar-nudge-action {
-  color: #276c66;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-title {
-  border-inline-start-color: #4f938a;
-  background: #eff8f6;
-  color: #2f5d62;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-context-banner {
-  border-color: #c5e3df;
-  border-inline-start-color: #4f938a;
-  background: #eff8f6;
-  color: #294c52;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-demo-companion-bubble {
-  border-color: #8bc9c1;
-  background: #e8f7f4;
-  color: #244f4c;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-demo-support-bubble,
-.email-link-warning-dialog--dinosaur .email-link-warning-demo-support-bubble::before {
-  background: #f3fbf9;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-demo-support-bubble::before {
-  border-color: #8bc9c1;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-details summary {
-  color: #276c66;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-details summary:focus-visible,
-.email-link-warning-dialog--dinosaur .email-link-warning-actions button:focus-visible,
-.email-link-warning-dialog--dinosaur .email-link-warning-info-button:focus-visible {
-  outline-color: #276c66;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-reason {
-  border-inline-start-color: #4f938a;
-  background: #f1faf8;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-destination {
-  border-color: #c5e3df;
-  background: #f1faf8;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-destination h3,
-.email-link-warning-dialog--dinosaur .email-link-warning-info-button {
-  color: #2f5d62;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-info-button > span {
-  border-color: #8bc9c1;
-  color: #2f5d62;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-info-button:hover > span,
-.email-link-warning-dialog--dinosaur .email-link-warning-info-button:focus-visible > span {
-  border-color: #4f938a;
-  background: #e8f7f4;
-  color: #276c66;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-actions button:not(.email-link-warning-continue) {
-  border-color: #2f7774;
-  background: #2f7774;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-actions button:not(.email-link-warning-continue):hover {
-  border-color: #255f5d;
-  background: #255f5d;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-actions button.email-link-warning-back {
-  border-color: #9bc9c3;
-  background: #e8f7f4;
-  color: #294c52;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-actions button.email-link-warning-back:hover {
-  border-color: #75b0a8;
-  background: #d8f0eb;
-}
-
-.email-link-warning-dialog--dinosaur .email-link-warning-actions button.email-link-warning-continue {
-  border-color: #9bc9c3;
-  color: #294c52;
 }
 
 @keyframes email-link-warning-avatar-hop {
@@ -345,7 +233,7 @@
 }
 
 .email-link-warning-destination {
-  margin: 0 0 16px;
+  margin: 16px 0 16px;
   padding: 14px 16px;
   border: 1px solid #e8bdca;
   border-radius: 8px;
@@ -624,4 +512,269 @@
   .email-link-warning-avatar-illustration {
     animation: none;
   }
+}
+
+/* Avatar palette tokens keep new companions visually consistent across their prompt and pause screen. */
+.email-link-warning-avatar-nudge--teal {
+  --nudge-border: #8bc9c1;
+  --nudge-background: #e8f7f4;
+  --nudge-text: #244f4c;
+  --nudge-accent: #276c66;
+  --nudge-hover-border: #5a9f97;
+  --nudge-hover-background: #d8f0eb;
+  --nudge-focus: #276c66;
+}
+
+.email-link-warning-avatar-nudge--lavender {
+  --nudge-border: #c0aedb;
+  --nudge-background: #f3effa;
+  --nudge-text: #493d5d;
+  --nudge-accent: #725791;
+  --nudge-hover-border: #967db7;
+  --nudge-hover-background: #e9e0f4;
+  --nudge-focus: #654b87;
+}
+
+.email-link-warning-avatar-nudge--blue {
+  --nudge-border: #9dc4e5;
+  --nudge-background: #eef6fd;
+  --nudge-text: #2d4e6a;
+  --nudge-accent: #356b96;
+  --nudge-hover-border: #6d9fcc;
+  --nudge-hover-background: #deedfa;
+  --nudge-focus: #315f87;
+}
+
+.email-link-warning-avatar-nudge--sunshine {
+  --nudge-border: #dfc36e;
+  --nudge-background: #fff8e3;
+  --nudge-text: #5d4b1f;
+  --nudge-accent: #856515;
+  --nudge-hover-border: #c19b34;
+  --nudge-hover-background: #fff0c2;
+  --nudge-focus: #76590f;
+}
+
+.email-link-warning-dialog--themed {
+  --theme-accent: #bd6882;
+  --theme-border: #e8bdca;
+  --theme-title-background: #fff0f4;
+  --theme-title-text: #512b3b;
+  --theme-context-background: #fff4f7;
+  --theme-context-text: #50333e;
+  --theme-bubble-background: #fff0f4;
+  --theme-bubble-text: #512b3b;
+  --theme-support-background: #fff7f9;
+  --theme-surface: #fff7f9;
+  --theme-link: #873a57;
+  --theme-outline: #873a57;
+  --theme-icon-border: #cf93a7;
+  --theme-icon-hover-border: #bd6882;
+  --theme-icon-hover-background: #fff0f4;
+  --theme-button: #873a57;
+  --theme-button-hover: #713047;
+  --theme-back-border: #d99db2;
+  --theme-back-background: #fff0f4;
+  --theme-back-hover-border: #c87d98;
+  --theme-back-hover-background: #ffe5ed;
+  --theme-back-text: #633547;
+  --theme-continue-border: #cf93a7;
+  --theme-continue-text: #71384e;
+}
+
+.email-link-warning-dialog--themed.email-link-warning-dialog--teal {
+  --theme-accent: #4f938a;
+  --theme-border: #c5e3df;
+  --theme-title-background: #eff8f6;
+  --theme-title-text: #2f5d62;
+  --theme-context-background: #eff8f6;
+  --theme-context-text: #294c52;
+  --theme-bubble-background: #e8f7f4;
+  --theme-bubble-text: #244f4c;
+  --theme-support-background: #f3fbf9;
+  --theme-surface: #f1faf8;
+  --theme-link: #276c66;
+  --theme-outline: #276c66;
+  --theme-icon-border: #8bc9c1;
+  --theme-icon-hover-border: #4f938a;
+  --theme-icon-hover-background: #e8f7f4;
+  --theme-button: #2f7774;
+  --theme-button-hover: #255f5d;
+  --theme-back-border: #9bc9c3;
+  --theme-back-background: #e8f7f4;
+  --theme-back-hover-border: #75b0a8;
+  --theme-back-hover-background: #d8f0eb;
+  --theme-back-text: #294c52;
+  --theme-continue-border: #9bc9c3;
+  --theme-continue-text: #294c52;
+}
+
+.email-link-warning-dialog--themed.email-link-warning-dialog--lavender {
+  --theme-accent: #8b72ad;
+  --theme-border: #d8cbe8;
+  --theme-title-background: #f3effa;
+  --theme-title-text: #493d5d;
+  --theme-context-background: #f7f3fb;
+  --theme-context-text: #493d5d;
+  --theme-bubble-background: #f3effa;
+  --theme-bubble-text: #493d5d;
+  --theme-support-background: #faf8fd;
+  --theme-surface: #f7f3fb;
+  --theme-link: #725791;
+  --theme-outline: #654b87;
+  --theme-icon-border: #c0aedb;
+  --theme-icon-hover-border: #8b72ad;
+  --theme-icon-hover-background: #f3effa;
+  --theme-button: #765b9a;
+  --theme-button-hover: #5f477f;
+  --theme-back-border: #c8b7df;
+  --theme-back-background: #f3effa;
+  --theme-back-hover-border: #a58cc5;
+  --theme-back-hover-background: #e9e0f4;
+  --theme-back-text: #493d5d;
+  --theme-continue-border: #c8b7df;
+  --theme-continue-text: #58476e;
+}
+
+.email-link-warning-dialog--themed.email-link-warning-dialog--blue {
+  --theme-accent: #5686b0;
+  --theme-border: #c5dced;
+  --theme-title-background: #eef6fd;
+  --theme-title-text: #2d4e6a;
+  --theme-context-background: #f2f8fd;
+  --theme-context-text: #2d4e6a;
+  --theme-bubble-background: #eef6fd;
+  --theme-bubble-text: #2d4e6a;
+  --theme-support-background: #f7fbfe;
+  --theme-surface: #f2f8fd;
+  --theme-link: #356b96;
+  --theme-outline: #315f87;
+  --theme-icon-border: #9dc4e5;
+  --theme-icon-hover-border: #5686b0;
+  --theme-icon-hover-background: #eef6fd;
+  --theme-button: #3d739b;
+  --theme-button-hover: #315e80;
+  --theme-back-border: #a9cbe7;
+  --theme-back-background: #eef6fd;
+  --theme-back-hover-border: #7cadd5;
+  --theme-back-hover-background: #deedfa;
+  --theme-back-text: #2d4e6a;
+  --theme-continue-border: #a9cbe7;
+  --theme-continue-text: #315f87;
+}
+
+.email-link-warning-dialog--themed.email-link-warning-dialog--sunshine {
+  --theme-accent: #b18b2b;
+  --theme-border: #eddfa7;
+  --theme-title-background: #fff8e3;
+  --theme-title-text: #5d4b1f;
+  --theme-context-background: #fffaf0;
+  --theme-context-text: #5d4b1f;
+  --theme-bubble-background: #fff8e3;
+  --theme-bubble-text: #5d4b1f;
+  --theme-support-background: #fffdf5;
+  --theme-surface: #fff9e7;
+  --theme-link: #856515;
+  --theme-outline: #76590f;
+  --theme-icon-border: #dfc36e;
+  --theme-icon-hover-border: #b18b2b;
+  --theme-icon-hover-background: #fff8e3;
+  --theme-button: #98751b;
+  --theme-button-hover: #7a5d14;
+  --theme-back-border: #dfc36e;
+  --theme-back-background: #fff8e3;
+  --theme-back-hover-border: #c19b34;
+  --theme-back-hover-background: #fff0c2;
+  --theme-back-text: #5d4b1f;
+  --theme-continue-border: #dfc36e;
+  --theme-continue-text: #76590f;
+}
+
+.email-link-warning-dialog--themed .email-link-warning-title {
+  border-inline-start-color: var(--theme-accent);
+  background: var(--theme-title-background);
+  color: var(--theme-title-text);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-context-banner {
+  border-color: var(--theme-border);
+  border-inline-start-color: var(--theme-accent);
+  background: var(--theme-context-background);
+  color: var(--theme-context-text);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-companion-bubble {
+  border-color: var(--theme-border);
+  background: var(--theme-bubble-background);
+  color: var(--theme-bubble-text);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-support-bubble,
+.email-link-warning-dialog--themed .email-link-warning-support-bubble::before {
+  background: var(--theme-support-background);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-support-bubble::before {
+  border-color: var(--theme-border);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-details summary,
+.email-link-warning-dialog--themed .email-link-warning-destination h3,
+.email-link-warning-dialog--themed .email-link-warning-info-button {
+  color: var(--theme-link);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-details summary:focus-visible,
+.email-link-warning-dialog--themed .email-link-warning-actions button:focus-visible,
+.email-link-warning-dialog--themed .email-link-warning-info-button:focus-visible {
+  outline-color: var(--theme-outline);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-reason {
+  border-color: var(--theme-border);
+  border-inline-start-color: var(--theme-accent);
+  background: var(--theme-surface);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-destination {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-info-button > span {
+  border-color: var(--theme-icon-border);
+  color: var(--theme-link);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-info-button:hover > span,
+.email-link-warning-dialog--themed .email-link-warning-info-button:focus-visible > span {
+  border-color: var(--theme-icon-hover-border);
+  background: var(--theme-icon-hover-background);
+  color: var(--theme-link);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-actions button:not(.email-link-warning-continue) {
+  border-color: var(--theme-button);
+  background: var(--theme-button);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-actions button:not(.email-link-warning-continue):hover {
+  border-color: var(--theme-button-hover);
+  background: var(--theme-button-hover);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-actions button.email-link-warning-back {
+  border-color: var(--theme-back-border);
+  background: var(--theme-back-background);
+  color: var(--theme-back-text);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-actions button.email-link-warning-back:hover {
+  border-color: var(--theme-back-hover-border);
+  background: var(--theme-back-hover-background);
+}
+
+.email-link-warning-dialog--themed .email-link-warning-actions button.email-link-warning-continue {
+  border-color: var(--theme-continue-border);
+  color: var(--theme-continue-text);
 }

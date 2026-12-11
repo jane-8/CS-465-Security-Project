@@ -211,16 +211,22 @@
     return option;
   }
 
-  // Add a keyboard-accessible companion beneath a flagged link in the fake inbox or open Gmail message.
+  // Add a keyboard-accessible companion beneath a flagged link in supported open message bodies.
   function addEmailAvatarNudge(anchor, onSelect, avatarId, source) {
-    if (source !== "demo-inbox" && source !== "gmail") return;
+    if (source !== "demo-inbox" && source !== "gmail" && source !== "outlook") return;
     const messageBody = source === "demo-inbox"
       ? anchor.closest("[data-demo-email]")
-      : anchor.closest(".a3s");
+      : source === "gmail"
+        ? anchor.closest(".a3s")
+        : anchor.closest('[role="document"], [aria-label="Message body"]');
     if (!messageBody) return;
     const messageScope = source === "demo-inbox"
       ? messageBody
-      : (messageBody.closest("[data-message-id], .adn") || messageBody);
+      : source === "gmail"
+        ? (messageBody.closest("[data-message-id], .adn") || messageBody)
+        : (messageBody.closest('[data-itemid], [data-conversation-id], [role="article"]')
+          || messageBody.parentElement
+          || messageBody);
 
     const avatar = EmailLinkWarningAvatars.list().find((item) => item.id === avatarId)
       || EmailLinkWarningAvatars.list()[0];
@@ -230,7 +236,7 @@
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `email-link-warning-avatar-nudge email-link-warning-avatar-nudge--${avatar.id}`;
+    button.className = `email-link-warning-avatar-nudge email-link-warning-avatar-nudge--${avatar.palette}`;
     button.dataset.avatarId = avatar.id;
     button.setAttribute(
       "aria-label",
@@ -264,7 +270,7 @@
   }
 
   // Show the warning and help prompt beside the chosen avatar in the pause screen.
-  function createDemoAvatarMessage(
+  function createAvatarMessage(
     anchor,
     messageBubble,
     supportBubble,
@@ -272,19 +278,20 @@
     avatarId,
   ) {
     const companion = document.createElement("div");
-    const avatar = EmailLinkWarningAvatars.normalizeId(avatarId);
-    companion.className = `email-link-warning-demo-companion email-link-warning-demo-companion--${avatar}`;
-    if (avatar === "dinosaur") dialog.classList.add("email-link-warning-dialog--dinosaur");
-    const avatarImage = EmailLinkWarningAvatars.createAvatar(
-      avatar,
-      "email-link-warning-demo-companion-avatar",
+    const avatar = EmailLinkWarningAvatars.list().find(
+      (item) => item.id === EmailLinkWarningAvatars.normalizeId(avatarId),
     );
-    messageBubble.classList.add("email-link-warning-demo-companion-bubble");
+    companion.className = `email-link-warning-companion email-link-warning-companion--${avatar.palette}`;
+    const avatarImage = EmailLinkWarningAvatars.createAvatar(
+      avatar.id,
+      "email-link-warning-companion-avatar",
+    );
+    messageBubble.classList.add("email-link-warning-companion-bubble");
     supportBubble.className =
-      "email-link-warning-demo-companion-bubble email-link-warning-demo-support-bubble";
+      "email-link-warning-companion-bubble email-link-warning-support-bubble";
 
     const bubbleStack = document.createElement("div");
-    bubbleStack.className = "email-link-warning-demo-bubble-stack";
+    bubbleStack.className = "email-link-warning-bubble-stack";
     bubbleStack.append(messageBubble, supportBubble);
     companion.append(avatarImage, bubbleStack);
     dialog.setAttribute(
@@ -347,6 +354,16 @@
     emailSubject,
     avatarId = EmailLinkWarningAvatars.DEFAULT_ID,
   ) {
+    const selectedAvatar = EmailLinkWarningAvatars.list().find(
+      (item) => item.id === EmailLinkWarningAvatars.normalizeId(avatarId),
+    );
+    const applyAvatarTheme = (element) => {
+      element.classList.add(
+        "email-link-warning-dialog--themed",
+        `email-link-warning-dialog--${selectedAvatar.palette}`,
+      );
+    };
+
     // Present clues in the product's chosen order rather than rule-discovery order.
     const orderedReasons = [...new Set(reasons)].sort((a, b) => {
       const priorityA = REASON_PRIORITY.indexOf(a);
@@ -362,6 +379,7 @@
 
     let dialog = document.createElement("section");
     dialog.className = "email-link-warning-dialog";
+    applyAvatarTheme(dialog);
     dialog.setAttribute("role", "alertdialog");
     dialog.setAttribute("aria-modal", "true");
     dialog.setAttribute("aria-labelledby", "email-link-warning-title");
@@ -481,14 +499,14 @@
     if (setupTrustedHelpOption) actions.append(setupTrustedHelpOption);
     if (continueOption) actions.append(continueOption);
     dialog.append(title, emailSubjectLine);
-    const demoAvatarMessage = createDemoAvatarMessage(
+    const avatarMessage = createAvatarMessage(
       anchor,
       description,
       supportBubble,
       dialog,
       avatarId,
     );
-    if (demoAvatarMessage) dialog.append(demoAvatarMessage);
+    if (avatarMessage) dialog.append(avatarMessage);
     else {
       description.textContent += ` ${supportBubble.textContent}`;
       dialog.append(description);
@@ -504,6 +522,7 @@
 
     function setDialog(nextDialog) {
       dialog = nextDialog;
+      applyAvatarTheme(dialog);
       overlay.replaceChildren(dialog);
     }
 

@@ -58,10 +58,95 @@
     return svg;
   }
 
+  function createCat(documentRef, className) {
+    const svg = documentRef.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 88 88");
+    svg.classList.add(className);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.append(
+      createShape(documentRef, "path", { d: "M25 64 Q10 59 14 45 Q25 48 30 58", fill: "#c8b3e3", stroke: "#6d5a88", "stroke-width": "2", "stroke-linejoin": "round" }),
+      createShape(documentRef, "ellipse", { cx: "46", cy: "66", rx: "24", ry: "16", fill: "#ded1f0", stroke: "#6d5a88", "stroke-width": "2" }),
+      createShape(documentRef, "ellipse", { cx: "46", cy: "68", rx: "12", ry: "9", fill: "#f6f1fb" }),
+      createShape(documentRef, "ellipse", { cx: "32", cy: "81", rx: "10", ry: "5", fill: "#ded1f0", stroke: "#6d5a88", "stroke-width": "2" }),
+      createShape(documentRef, "ellipse", { cx: "59", cy: "81", rx: "10", ry: "5", fill: "#ded1f0", stroke: "#6d5a88", "stroke-width": "2" }),
+      createShape(documentRef, "path", { d: "M19 39 L22 15 L40 29 Q45 27 49 29 L67 15 L70 40 Q69 62 45 65 Q21 62 19 39Z", fill: "#e6daf4", stroke: "#6d5a88", "stroke-width": "2", "stroke-linejoin": "round" }),
+      createShape(documentRef, "path", { d: "M26 34 L27 22 L37 31 M62 34 L63 22 L52 31", fill: "#c59dd8", stroke: "#9a7ab6", "stroke-width": "1.5", "stroke-linejoin": "round" }),
+      createShape(documentRef, "circle", { cx: "35", cy: "42", r: "2.5", fill: "#40364c" }),
+      createShape(documentRef, "circle", { cx: "54", cy: "42", r: "2.5", fill: "#40364c" }),
+      createShape(documentRef, "path", { d: "M41 50 Q45 53 49 50", fill: "none", stroke: "#6d5a88", "stroke-width": "1.7", "stroke-linecap": "round" }),
+      createShape(documentRef, "path", { d: "M45 47 L42 49 L48 49Z", fill: "#bd789f" }),
+      createShape(documentRef, "circle", { cx: "29", cy: "51", r: "3.5", fill: "#edc2d1" }),
+      createShape(documentRef, "circle", { cx: "60", cy: "51", r: "3.5", fill: "#edc2d1" }),
+      createShape(documentRef, "path", { d: "M29 49 L19 47 M29 53 L19 55 M61 49 L71 47 M61 53 L71 55", fill: "none", stroke: "#8b769f", "stroke-width": "1.2", "stroke-linecap": "round" }),
+    );
+    return svg;
+  }
+
+  function createDog(documentRef, className) {
+    const svg = documentRef.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 88 88");
+    svg.classList.add(className);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.append(
+      createShape(documentRef, "path", { d: "M25 65 Q12 65 13 53 Q14 47 21 51 Q27 55 31 61", fill: "#8eb8dc", stroke: "#4d6e8b", "stroke-width": "2", "stroke-linejoin": "round" }),
+      createShape(documentRef, "ellipse", { cx: "46", cy: "66", rx: "24", ry: "16", fill: "#b9d8f0", stroke: "#4d6e8b", "stroke-width": "2" }),
+      createShape(documentRef, "ellipse", { cx: "46", cy: "68", rx: "12", ry: "9", fill: "#f2f8fd" }),
+      createShape(documentRef, "ellipse", { cx: "32", cy: "81", rx: "10", ry: "5", fill: "#b9d8f0", stroke: "#4d6e8b", "stroke-width": "2" }),
+      createShape(documentRef, "ellipse", { cx: "59", cy: "81", rx: "10", ry: "5", fill: "#b9d8f0", stroke: "#4d6e8b", "stroke-width": "2" }),
+      createShape(documentRef, "ellipse", { cx: "25", cy: "37", rx: "10", ry: "18", fill: "#8eb8dc", stroke: "#4d6e8b", "stroke-width": "2", transform: "rotate(-18 25 37)" }),
+      createShape(documentRef, "ellipse", { cx: "65", cy: "37", rx: "10", ry: "18", fill: "#8eb8dc", stroke: "#4d6e8b", "stroke-width": "2", transform: "rotate(18 65 37)" }),
+      createShape(documentRef, "circle", { cx: "45", cy: "43", r: "25", fill: "#c8e1f4", stroke: "#4d6e8b", "stroke-width": "2" }),
+      createShape(documentRef, "ellipse", { cx: "45", cy: "53", rx: "14", ry: "10", fill: "#f2f8fd" }),
+      createShape(documentRef, "circle", { cx: "36", cy: "42", r: "2.5", fill: "#34495d" }),
+      createShape(documentRef, "circle", { cx: "54", cy: "42", r: "2.5", fill: "#34495d" }),
+      createShape(documentRef, "ellipse", { cx: "45", cy: "50", rx: "4", ry: "3", fill: "#4d6e8b" }),
+      createShape(documentRef, "path", { d: "M45 53 Q41 58 37 55 M45 53 Q49 58 53 55", fill: "none", stroke: "#4d6e8b", "stroke-width": "1.7", "stroke-linecap": "round" }),
+      createShape(documentRef, "circle", { cx: "29", cy: "52", r: "3.5", fill: "#edc2d1" }),
+      createShape(documentRef, "circle", { cx: "61", cy: "52", r: "3.5", fill: "#edc2d1" }),
+    );
+    return svg;
+  }
+
+  function createGiraffe(documentRef, className) {
+    const svg = documentRef.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 88 88");
+    svg.classList.add(className);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.append(
+      createShape(documentRef, "path", { d: "M55 65 Q68 61 72 68 Q67 75 58 72", fill: "none", stroke: "#987432", "stroke-width": "3", "stroke-linecap": "round" }),
+      createShape(documentRef, "ellipse", { cx: "42", cy: "68", rx: "23", ry: "15", fill: "#f5d982", stroke: "#987432", "stroke-width": "2" }),
+      createShape(documentRef, "rect", { x: "33", y: "39", width: "19", height: "29", rx: "9", fill: "#f8df91", stroke: "#987432", "stroke-width": "2" }),
+      createShape(documentRef, "ellipse", { cx: "28", cy: "81", rx: "9", ry: "5", fill: "#f5d982", stroke: "#987432", "stroke-width": "2" }),
+      createShape(documentRef, "ellipse", { cx: "50", cy: "81", rx: "9", ry: "5", fill: "#f5d982", stroke: "#987432", "stroke-width": "2" }),
+      createShape(documentRef, "circle", { cx: "42", cy: "33", r: "20", fill: "#f8df91", stroke: "#987432", "stroke-width": "2" }),
+      createShape(documentRef, "ellipse", { cx: "27", cy: "32", rx: "5", ry: "3", fill: "#f5d982", stroke: "#987432", "stroke-width": "1.5", transform: "rotate(-25 27 32)" }),
+      createShape(documentRef, "ellipse", { cx: "57", cy: "32", rx: "5", ry: "3", fill: "#f5d982", stroke: "#987432", "stroke-width": "1.5", transform: "rotate(25 57 32)" }),
+      createShape(documentRef, "path", { d: "M34 16 L33 9 M50 16 L51 9", fill: "none", stroke: "#987432", "stroke-width": "3", "stroke-linecap": "round" }),
+      createShape(documentRef, "circle", { cx: "33", cy: "8", r: "3.5", fill: "#c78b47" }),
+      createShape(documentRef, "circle", { cx: "51", cy: "8", r: "3.5", fill: "#c78b47" }),
+      createShape(documentRef, "circle", { cx: "36", cy: "31", r: "2.3", fill: "#55452d" }),
+      createShape(documentRef, "circle", { cx: "49", cy: "31", r: "2.3", fill: "#55452d" }),
+      createShape(documentRef, "ellipse", { cx: "42", cy: "40", rx: "8", ry: "5", fill: "#fff3cf" }),
+      createShape(documentRef, "path", { d: "M39 41 Q42 44 45 41", fill: "none", stroke: "#987432", "stroke-width": "1.5", "stroke-linecap": "round" }),
+      createShape(documentRef, "circle", { cx: "31", cy: "39", r: "3", fill: "#e8acaa" }),
+      createShape(documentRef, "circle", { cx: "54", cy: "39", r: "3", fill: "#e8acaa" }),
+      createShape(documentRef, "circle", { cx: "39", cy: "57", r: "4", fill: "#d09a4d" }),
+      createShape(documentRef, "circle", { cx: "49", cy: "63", r: "3.5", fill: "#d09a4d" }),
+      createShape(documentRef, "circle", { cx: "33", cy: "70", r: "3", fill: "#d09a4d" }),
+    );
+    return svg;
+  }
+
   // Register each companion by stable ID so setup and warnings share one avatar catalog.
   const AVATARS = [
     { id: "bunny", name: "Bunny", palette: "pink", create: createBunny },
     { id: "dinosaur", name: "Dinosaur", palette: "teal", create: createDinosaur },
+    { id: "cat", name: "Cat", palette: "lavender", create: createCat },
+    { id: "dog", name: "Dog", palette: "blue", create: createDog },
+    { id: "giraffe", name: "Giraffe", palette: "sunshine", create: createGiraffe },
   ];
   const DEFAULT_ID = "bunny";
   const AVATAR_IDS = new Set(AVATARS.map(({ id }) => id));
