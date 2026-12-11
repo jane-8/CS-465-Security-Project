@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Trusted person's portal · Email Link Warning</title>
-    <link rel="stylesheet" href="trusted-portal.css?v=separated-details-2">
+    <link rel="stylesheet" href="trusted-portal.css?v=inbox-layout-1">
   </head>
   <body>
     <!-- This portal is a local demo view; its queue lives in this browser's localStorage. -->
@@ -21,16 +21,35 @@
       </section>
 
         <!-- Requests are local demo records; review status is not an email safety verdict. -->
-        <section class="review-queue" aria-labelledby="queue-title" aria-live="polite">
-        <h2 id="queue-title" tabindex="-1">Requests to review</h2>
-        <p class="queue-intro">Read the details the person chose to share. A review is a reminder that you checked the request, not a verdict that the email is safe.</p>
+      <section class="review-queue" aria-labelledby="queue-title">
+        <div class="queue-heading">
+          <div>
+            <h2 id="queue-title" tabindex="-1">Requests to review</h2>
+            <p class="queue-intro">Read the details the person chose to share. A review is a reminder that you checked the request, not a verdict that the email is safe.</p>
+          </div>
+          <button class="queue-clear" id="clear-demo-queue" type="button" hidden>Clear all requests</button>
+        </div>
         <aside class="queue-delete-note" role="note" aria-label="What happens when you delete a request">
           <strong>About deleting requests</strong>
           <p>Deleting a request also removes the trusted person's suggestion banner from the matching email in the fake inbox. The original email stays in the inbox.</p>
         </aside>
         <p class="queue-empty" id="queue-empty">No review requests yet. Requests added from the fake inbox will appear here.</p>
-        <div id="review-queue-items"></div>
-        <button class="queue-clear" id="clear-demo-queue" type="button" hidden>Clear demo queue</button>
+        <div class="queue-toolbar" id="queue-toolbar" hidden>
+          <div class="queue-filters" aria-label="Filter requests">
+            <button class="queue-filter is-active" type="button" data-filter="pending" aria-pressed="true">
+              Needs review <span id="pending-count">0</span>
+            </button>
+            <button class="queue-filter" type="button" data-filter="reviewed" aria-pressed="false">
+              Reviewed <span id="reviewed-count">0</span>
+            </button>
+          </div>
+        </div>
+        <div class="queue-workspace" id="queue-workspace" hidden>
+          <div class="request-list" id="review-queue-items" role="list" aria-label="Review requests"></div>
+          <section class="request-detail" id="request-detail" aria-live="polite">
+            <p class="request-detail-empty" id="request-detail-empty">Select a request to read the shared details.</p>
+          </section>
+        </div>
       </section>
 
       <footer class="portal-footer">
@@ -40,6 +59,6 @@
 
     <!-- Both demo pages load the same queue helper before their page-specific code. -->
     <script src="shared/demo-queue.js"></script>
-    <script src="trusted-portal.js?v=separated-details-5"></script>
+    <script src="trusted-portal.js?v=inbox-layout-1"></script>
   </body>
 </html>
