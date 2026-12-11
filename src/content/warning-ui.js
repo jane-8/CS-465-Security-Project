@@ -211,133 +211,30 @@
     return option;
   }
 
-  // Draw the small bunny from bundled vector shapes so it has no external image dependency.
-  function createDemoBunnyAvatar(className = "email-link-warning-demo-bunny") {
-    const bunny = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    bunny.classList.add(className);
-    bunny.setAttribute("viewBox", "0 0 76 88");
-    bunny.setAttribute("aria-hidden", "true");
-    bunny.setAttribute("focusable", "false");
-
-    const svgShape = (tag, attributes) => {
-      const shape = document.createElementNS("http://www.w3.org/2000/svg", tag);
-      Object.entries(attributes).forEach(([name, value]) =>
-        shape.setAttribute(name, value),
-      );
-      return shape;
-    };
-    bunny.append(
-      svgShape("ellipse", {
-        cx: "25",
-        cy: "22",
-        rx: "9",
-        ry: "21",
-        fill: "#fffdfd",
-        stroke: "#87556a",
-        "stroke-width": "2",
-        transform: "rotate(-9 25 22)",
-      }),
-      svgShape("ellipse", {
-        cx: "51",
-        cy: "21",
-        rx: "9",
-        ry: "21",
-        fill: "#fffdfd",
-        stroke: "#87556a",
-        "stroke-width": "2",
-        transform: "rotate(9 51 21)",
-      }),
-      svgShape("ellipse", {
-        cx: "25",
-        cy: "22",
-        rx: "4",
-        ry: "13",
-        fill: "#ec9eb7",
-        transform: "rotate(-9 25 22)",
-      }),
-      svgShape("ellipse", {
-        cx: "51",
-        cy: "21",
-        rx: "4",
-        ry: "13",
-        fill: "#ec9eb7",
-        transform: "rotate(9 51 21)",
-      }),
-      svgShape("ellipse", {
-        cx: "38",
-        cy: "67",
-        rx: "22",
-        ry: "17",
-        fill: "#fffdfd",
-        stroke: "#87556a",
-        "stroke-width": "2",
-      }),
-      svgShape("circle", {
-        cx: "38",
-        cy: "43",
-        r: "23",
-        fill: "#fffdfd",
-        stroke: "#87556a",
-        "stroke-width": "2",
-      }),
-      svgShape("ellipse", {
-        cx: "25",
-        cy: "80",
-        rx: "10",
-        ry: "5",
-        fill: "#fffdfd",
-        stroke: "#87556a",
-        "stroke-width": "2",
-      }),
-      svgShape("ellipse", {
-        cx: "51",
-        cy: "80",
-        rx: "10",
-        ry: "5",
-        fill: "#fffdfd",
-        stroke: "#87556a",
-        "stroke-width": "2",
-      }),
-      svgShape("circle", { cx: "30", cy: "42", r: "2.5", fill: "#49363e" }),
-      svgShape("circle", { cx: "46", cy: "42", r: "2.5", fill: "#49363e" }),
-      svgShape("ellipse", {
-        cx: "38",
-        cy: "49",
-        rx: "3",
-        ry: "2",
-        fill: "#bd5f7d",
-      }),
-      svgShape("circle", { cx: "22", cy: "51", r: "4", fill: "#f4c2d0" }),
-      svgShape("circle", { cx: "54", cy: "51", r: "4", fill: "#f4c2d0" }),
-      svgShape("path", {
-        d: "M38 51 Q35 56 32 53 M38 51 Q41 56 44 53",
-        fill: "none",
-        stroke: "#87556a",
-        "stroke-width": "1.5",
-        "stroke-linecap": "round",
-      }),
-    );
-    return bunny;
-  }
-
-  // Add a demo-only, keyboard-accessible mascot button beside the suspicious link.
-  function addDemoBunnyNudge(anchor, onSelect) {
+  // Add a demo-only, keyboard-accessible companion button beside the suspicious link.
+  function addDemoAvatarNudge(anchor, onSelect, avatarId) {
     const demoMessage = anchor.closest("[data-demo-email]");
-    if (
-      !demoMessage ||
-      demoMessage.querySelector(".email-link-warning-demo-nudge")
-    )
-      return;
+    if (!demoMessage) return;
+
+    const avatar = EmailLinkWarningAvatars.list().find((item) => item.id === avatarId)
+      || EmailLinkWarningAvatars.list()[0];
+    const existingNudge = demoMessage.querySelector(".email-link-warning-demo-nudge");
+    if (existingNudge?.dataset.avatarId === avatar.id) return;
+    existingNudge?.remove();
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "email-link-warning-demo-nudge";
+    button.className = `email-link-warning-demo-nudge email-link-warning-demo-nudge--${avatar.id}`;
+    button.dataset.avatarId = avatar.id;
     button.setAttribute(
       "aria-label",
-      "Bunny says this link may need a closer look. Select to check it together.",
+      `${avatar.name} says this link may need a closer look. Select to check it together.`,
     );
 
-    const bunny = createDemoBunnyAvatar();
+    const avatarImage = EmailLinkWarningAvatars.createAvatar(
+      avatar.id,
+      "email-link-warning-demo-avatar",
+    );
 
     const bubble = document.createElement("span");
     bubble.className = "email-link-warning-demo-bubble";
@@ -349,7 +246,7 @@
     action.textContent = "Let's check it together";
     bubble.append(message, action);
 
-    button.append(bunny, bubble);
+    button.append(avatarImage, bubble);
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -360,19 +257,23 @@
     linkBlock.insertAdjacentElement("afterend", button);
   }
 
-  // Show the main alert and trusted-help sentence as separate bunny speech bubbles in the fake inbox.
-  function createDemoBunnyMessage(
+  // Show the warning and help prompt beside the chosen avatar in the fake inbox.
+  function createDemoAvatarMessage(
     anchor,
     messageBubble,
     supportBubble,
     dialog,
+    avatarId,
   ) {
     if (!anchor.closest("[data-demo-email]")) return null;
 
     const companion = document.createElement("div");
-    companion.className = "email-link-warning-demo-companion";
-    const bunny = createDemoBunnyAvatar(
-      "email-link-warning-demo-companion-bunny",
+    const avatar = EmailLinkWarningAvatars.normalizeId(avatarId);
+    companion.className = `email-link-warning-demo-companion email-link-warning-demo-companion--${avatar}`;
+    if (avatar === "dinosaur") dialog.classList.add("email-link-warning-dialog--dinosaur");
+    const avatarImage = EmailLinkWarningAvatars.createAvatar(
+      avatar,
+      "email-link-warning-demo-companion-avatar",
     );
     messageBubble.classList.add("email-link-warning-demo-companion-bubble");
     supportBubble.className =
@@ -381,7 +282,7 @@
     const bubbleStack = document.createElement("div");
     bubbleStack.className = "email-link-warning-demo-bubble-stack";
     bubbleStack.append(messageBubble, supportBubble);
-    companion.append(bunny, bubbleStack);
+    companion.append(avatarImage, bubbleStack);
     dialog.setAttribute(
       "aria-describedby",
       "email-link-warning-email-subject email-link-warning-description email-link-warning-support",
@@ -440,6 +341,7 @@
     reviewRequest,
     summary,
     emailSubject,
+    avatarId = EmailLinkWarningAvatars.DEFAULT_ID,
   ) {
     // Present clues in the product's chosen order rather than rule-discovery order.
     const orderedReasons = [...new Set(reasons)].sort((a, b) => {
@@ -575,13 +477,14 @@
     if (setupTrustedHelpOption) actions.append(setupTrustedHelpOption);
     if (continueOption) actions.append(continueOption);
     dialog.append(title, emailSubjectLine);
-    const demoBunnyMessage = createDemoBunnyMessage(
+    const demoAvatarMessage = createDemoAvatarMessage(
       anchor,
       description,
       supportBubble,
       dialog,
+      avatarId,
     );
-    if (demoBunnyMessage) dialog.append(demoBunnyMessage);
+    if (demoAvatarMessage) dialog.append(demoAvatarMessage);
     else {
       description.textContent += ` ${supportBubble.textContent}`;
       dialog.append(description);
@@ -675,6 +578,7 @@
           reviewRequest,
           summary,
           emailSubject,
+          avatarId,
         );
       });
       addButton.addEventListener("click", () => {
@@ -811,5 +715,5 @@
     (askTrustedPerson || goBack).focus({ preventScroll: true });
   }
 
-  window.EmailLinkWarningUI = { addDemoBunnyNudge, showPauseScreen };
+  window.EmailLinkWarningUI = { addDemoAvatarNudge, showPauseScreen };
 })();

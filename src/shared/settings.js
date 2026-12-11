@@ -2,8 +2,9 @@
   const STORAGE_KEY = "emailLinkWarningSettings";
   // Keep conservative sharing defaults in one reusable object.
   const DEFAULT_SETTINGS = {
-    version: 4,
+    version: 5,
     parentName: "",
+    avatar: "bunny",
     trustedContacts: [],
     knownSenders: [],
     primaryContactId: "",
@@ -46,10 +47,13 @@
       : {};
 
     return {
-      version: 4,
+      version: 5,
       parentName: typeof settings.parentName === "string"
         ? settings.parentName.trim().slice(0, 80)
         : "",
+      avatar: globalThis.EmailLinkWarningAvatars
+        ? globalThis.EmailLinkWarningAvatars.normalizeId(settings.avatar)
+        : "bunny",
       trustedContacts: contacts,
       knownSenders,
       primaryContactId: contactIds.has(String(settings.primaryContactId || ""))

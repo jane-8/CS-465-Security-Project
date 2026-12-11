@@ -1,6 +1,7 @@
 const { readSettings, writeSettings } = EmailLinkWarningSettings;
 const form = document.querySelector("#setup-form");
 const parentNameInput = document.querySelector("#parent-name");
+const avatarOptions = document.querySelector("#avatar-options");
 const contactsList = document.querySelector("#contacts-list");
 const emptyContacts = document.querySelector("#empty-contacts");
 const nameInput = document.querySelector("#contact-name");
@@ -13,6 +14,46 @@ const knownSenderEmailInput = document.querySelector("#known-sender-email");
 const knownSenderError = document.querySelector("#known-sender-error");
 const saveStatus = document.querySelector("#save-status");
 let settings = EmailLinkWarningSettings.normalizeSettings();
+
+function updateSelectedAvatarStyle() {
+  avatarOptions.querySelectorAll(".avatar-choice").forEach((choice) => {
+    choice.classList.toggle(
+      "is-selected",
+      choice.querySelector('input[name="avatar"]')?.checked === true,
+    );
+  });
+}
+
+function renderAvatarChoices() {
+  // Draw choices from the shared catalog so future avatars need no setup-specific markup.
+  avatarOptions.replaceChildren();
+  EmailLinkWarningAvatars.list().forEach((avatar) => {
+    const choice = document.createElement("label");
+    choice.className = "avatar-choice";
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "avatar";
+    radio.value = avatar.id;
+    radio.checked = settings.avatar === avatar.id;
+    radio.addEventListener("change", () => {
+      settings.avatar = avatar.id;
+      updateSelectedAvatarStyle();
+    });
+
+    const preview = document.createElement("span");
+    preview.className = "avatar-choice-icon";
+    preview.append(EmailLinkWarningAvatars.createAvatar(avatar.id, "setup-avatar-preview"));
+
+    const name = document.createElement("span");
+    name.className = "avatar-choice-name";
+    name.textContent = avatar.name;
+
+    choice.append(radio, preview, name);
+    avatarOptions.append(choice);
+  });
+  updateSelectedAvatarStyle();
+}
 
 // IDs connect each saved contact to its radio button and primary-contact setting.
 function createId() {
@@ -207,6 +248,8 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   settings.parentName = parentNameInput.value.trim();
+  settings.avatar = document.querySelector('[name="avatar"]:checked')?.value
+    || EmailLinkWarningAvatars.DEFAULT_ID;
   settings = EmailLinkWarningSettings.normalizeSettings(settings);
 
   try {
@@ -225,6 +268,7 @@ async function loadSetup() {
     settings = await readSettings();
     renderContacts();
     renderKnownSenders();
+    renderAvatarChoices();
     parentNameInput.value = settings.parentName;
     document.querySelectorAll("[data-share-key]").forEach((input) => {
       input.checked = settings.shareDefaults[input.dataset.shareKey];
@@ -240,4 +284,5 @@ async function loadSetup() {
   }
 }
 
+renderAvatarChoices();
 loadSetup();

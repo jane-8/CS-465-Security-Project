@@ -59,6 +59,7 @@
       reviewRequest,
       summary,
       currentContext?.subject || "",
+      extensionSettings.avatar,
     );
   }
 
@@ -72,7 +73,11 @@
 
     // Only the fake inbox gets an early, gentle nudge; Gmail and Outlook keep click-to-pause.
     if (emailContext.source === "demo-inbox") {
-      EmailLinkWarningUI.addDemoBunnyNudge(anchor, () => showPauseScreenForLink(anchor));
+      EmailLinkWarningUI.addDemoAvatarNudge(
+        anchor,
+        () => showPauseScreenForLink(anchor),
+        extensionSettings.avatar,
+      );
     }
 
     if (checkedLinks.has(anchor)) return;

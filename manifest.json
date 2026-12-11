@@ -32,6 +32,7 @@
         "http://127.0.0.1/*"
       ],
       "js": [
+        "src/shared/avatars.js",
         "src/shared/settings.js",
         "src/content/adapters/gmail.js",
         "src/content/adapters/outlook.js",

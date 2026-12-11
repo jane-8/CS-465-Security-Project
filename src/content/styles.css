@@ -140,7 +140,7 @@
   outline-offset: 4px;
 }
 
-.email-link-warning-demo-bunny {
+.email-link-warning-demo-avatar {
   flex: 0 0 auto;
   width: 58px;
   height: 68px;
@@ -166,7 +166,7 @@
   margin: -2px 0 14px;
 }
 
-.email-link-warning-demo-companion-bunny {
+.email-link-warning-demo-companion-avatar {
   flex: 0 0 auto;
   width: 45px;
   height: 55px;
@@ -209,6 +209,125 @@
 .email-link-warning-dialog .email-link-warning-demo-support-bubble {
   justify-self: start;
   background: #fff7f9;
+}
+
+/* The dinosaur uses a teal variation while the shared companion layout stays the same. */
+.email-link-warning-demo-nudge--dinosaur .email-link-warning-demo-bubble {
+  border-color: #8bc9c1;
+  background: #e8f7f4;
+  color: #244f4c;
+}
+
+.email-link-warning-demo-nudge--dinosaur .email-link-warning-demo-bubble::before {
+  border-color: #8bc9c1;
+  background: #e8f7f4;
+}
+
+.email-link-warning-demo-nudge--dinosaur:hover .email-link-warning-demo-bubble,
+.email-link-warning-demo-nudge--dinosaur:focus-visible .email-link-warning-demo-bubble {
+  border-color: #5a9f97;
+  background: #d8f0eb;
+}
+
+.email-link-warning-demo-nudge--dinosaur:hover .email-link-warning-demo-bubble::before,
+.email-link-warning-demo-nudge--dinosaur:focus-visible .email-link-warning-demo-bubble::before {
+  border-color: #5a9f97;
+  background: #d8f0eb;
+}
+
+.email-link-warning-demo-nudge--dinosaur .email-link-warning-demo-nudge-action {
+  color: #276c66;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-title {
+  border-inline-start-color: #4f938a;
+  background: #eff8f6;
+  color: #2f5d62;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-context-banner {
+  border-color: #c5e3df;
+  border-inline-start-color: #4f938a;
+  background: #eff8f6;
+  color: #294c52;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-demo-companion-bubble {
+  border-color: #8bc9c1;
+  background: #e8f7f4;
+  color: #244f4c;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-demo-support-bubble,
+.email-link-warning-dialog--dinosaur .email-link-warning-demo-support-bubble::before {
+  background: #f3fbf9;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-demo-support-bubble::before {
+  border-color: #8bc9c1;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-details summary {
+  color: #276c66;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-details summary:focus-visible,
+.email-link-warning-dialog--dinosaur .email-link-warning-actions button:focus-visible,
+.email-link-warning-dialog--dinosaur .email-link-warning-info-button:focus-visible {
+  outline-color: #276c66;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-reason {
+  border-inline-start-color: #4f938a;
+  background: #f1faf8;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-destination {
+  border-color: #c5e3df;
+  background: #f1faf8;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-destination h3,
+.email-link-warning-dialog--dinosaur .email-link-warning-info-button {
+  color: #2f5d62;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-info-button > span {
+  border-color: #8bc9c1;
+  color: #2f5d62;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-info-button:hover > span,
+.email-link-warning-dialog--dinosaur .email-link-warning-info-button:focus-visible > span {
+  border-color: #4f938a;
+  background: #e8f7f4;
+  color: #276c66;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-actions button:not(.email-link-warning-continue) {
+  border-color: #2f7774;
+  background: #2f7774;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-actions button:not(.email-link-warning-continue):hover {
+  border-color: #255f5d;
+  background: #255f5d;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-actions button.email-link-warning-back {
+  border-color: #9bc9c3;
+  background: #e8f7f4;
+  color: #294c52;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-actions button.email-link-warning-back:hover {
+  border-color: #75b0a8;
+  background: #d8f0eb;
+}
+
+.email-link-warning-dialog--dinosaur .email-link-warning-actions button.email-link-warning-continue {
+  border-color: #9bc9c3;
+  color: #294c52;
 }
 
 @keyframes email-link-warning-bunny-hop {
@@ -502,7 +621,7 @@
     transition: none;
   }
 
-  .email-link-warning-demo-bunny {
+  .email-link-warning-demo-avatar {
     animation: none;
   }
 }

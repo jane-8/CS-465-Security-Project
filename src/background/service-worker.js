@@ -1,6 +1,6 @@
 const DEFAULT_ENABLED = true;
 // Reuse the same defaults and validation rules in the service worker and setup page.
-importScripts("../shared/settings.js");
+importScripts("../shared/avatars.js", "../shared/settings.js");
 
 // Only let this extension's matched mail pages ask the worker to open setup.
 function isAllowedOptionsRequestSender(sender) {
