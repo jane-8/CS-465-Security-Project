@@ -140,6 +140,30 @@
     return svg;
   }
 
+  function createFish(documentRef, className) {
+    const svg = documentRef.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 88 88");
+    svg.classList.add(className);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.append(
+      createShape(documentRef, "path", { d: "M25 44 L9 30 Q12 44 9 58Z", fill: "#65bac5", stroke: "#397f8a", "stroke-width": "2", "stroke-linejoin": "round" }),
+      createShape(documentRef, "path", { d: "M35 28 Q41 14 53 25 L48 33Z", fill: "#8bd1d8", stroke: "#397f8a", "stroke-width": "2", "stroke-linejoin": "round" }),
+      createShape(documentRef, "path", { d: "M34 59 Q41 73 53 62 L48 55Z", fill: "#8bd1d8", stroke: "#397f8a", "stroke-width": "2", "stroke-linejoin": "round" }),
+      createShape(documentRef, "ellipse", { cx: "46", cy: "44", rx: "28", ry: "20", fill: "#a9e3e8", stroke: "#397f8a", "stroke-width": "2" }),
+      createShape(documentRef, "ellipse", { cx: "43", cy: "52", rx: "16", ry: "8", fill: "#e3f7f8" }),
+      createShape(documentRef, "path", { d: "M53 34 Q45 44 53 54", fill: "none", stroke: "#5aa6b0", "stroke-width": "1.7", "stroke-linecap": "round" }),
+      createShape(documentRef, "circle", { cx: "59", cy: "38", r: "5", fill: "#fff" }),
+      createShape(documentRef, "circle", { cx: "61", cy: "39", r: "2.5", fill: "#294b55" }),
+      createShape(documentRef, "path", { d: "M69 46 Q74 49 69 52", fill: "none", stroke: "#397f8a", "stroke-width": "1.6", "stroke-linecap": "round" }),
+      createShape(documentRef, "circle", { cx: "56", cy: "49", r: "2.8", fill: "#efb4be" }),
+      createShape(documentRef, "circle", { cx: "31", cy: "40", r: "2", fill: "#73c4ce" }),
+      createShape(documentRef, "circle", { cx: "37", cy: "48", r: "2", fill: "#73c4ce" }),
+      createShape(documentRef, "circle", { cx: "29", cy: "51", r: "1.8", fill: "#73c4ce" }),
+    );
+    return svg;
+  }
+
   // Register each companion by stable ID so setup and warnings share one avatar catalog.
   const AVATARS = [
     { id: "bunny", name: "Bunny", palette: "pink", create: createBunny },
@@ -147,6 +171,7 @@
     { id: "cat", name: "Cat", palette: "lavender", create: createCat },
     { id: "dog", name: "Dog", palette: "blue", create: createDog },
     { id: "giraffe", name: "Giraffe", palette: "sunshine", create: createGiraffe },
+    { id: "fish", name: "Fish", palette: "ocean", create: createFish },
   ];
   const DEFAULT_ID = "bunny";
   const AVATAR_IDS = new Set(AVATARS.map(({ id }) => id));

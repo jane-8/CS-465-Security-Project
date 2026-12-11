@@ -555,6 +555,16 @@
   --nudge-focus: #76590f;
 }
 
+.email-link-warning-avatar-nudge--ocean {
+  --nudge-border: #8bcbd4;
+  --nudge-background: #eaf8fa;
+  --nudge-text: #254f5b;
+  --nudge-accent: #287487;
+  --nudge-hover-border: #589eaa;
+  --nudge-hover-background: #d9f0f3;
+  --nudge-focus: #236b7d;
+}
+
 .email-link-warning-dialog--themed {
   --theme-accent: #bd6882;
   --theme-border: #e8bdca;
@@ -688,6 +698,33 @@
   --theme-back-text: #5d4b1f;
   --theme-continue-border: #dfc36e;
   --theme-continue-text: #76590f;
+}
+
+.email-link-warning-dialog--themed.email-link-warning-dialog--ocean {
+  --theme-accent: #4f929f;
+  --theme-border: #c7e3e7;
+  --theme-title-background: #eff8f9;
+  --theme-title-text: #28545e;
+  --theme-context-background: #f1fafb;
+  --theme-context-text: #28545e;
+  --theme-bubble-background: #eaf8fa;
+  --theme-bubble-text: #254f5b;
+  --theme-support-background: #f5fbfc;
+  --theme-surface: #f1fafb;
+  --theme-link: #287487;
+  --theme-outline: #236b7d;
+  --theme-icon-border: #8bcbd4;
+  --theme-icon-hover-border: #4f929f;
+  --theme-icon-hover-background: #eaf8fa;
+  --theme-button: #327987;
+  --theme-button-hover: #286574;
+  --theme-back-border: #a3d1d7;
+  --theme-back-background: #eaf8fa;
+  --theme-back-hover-border: #71b2bc;
+  --theme-back-hover-background: #d9f0f3;
+  --theme-back-text: #28545e;
+  --theme-continue-border: #a3d1d7;
+  --theme-continue-text: #236b7d;
 }
 
 .email-link-warning-dialog--themed .email-link-warning-title {
