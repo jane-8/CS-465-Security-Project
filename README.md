@@ -1,4 +1,4 @@
-# Email Link Warning
+# PauseTheLink
 
 A small Chrome/Chromium Manifest V3 prototype that pauses before opening potentially suspicious links in Gmail or Outlook on the web. It checks links locally in the browser and explains the specific link clue that triggered the pause.
 

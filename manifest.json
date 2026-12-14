@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Email Link Warning",
+  "name": "PauseTheLink",
   "version": "0.1.0",
   "description": "Pauses before potentially suspicious links in Gmail or Outlook on the web open.",
   "permissions": ["storage"],
@@ -19,7 +19,7 @@
     "open_in_tab": true
   },
   "action": {
-    "default_title": "Email Link Warning",
+    "default_title": "PauseTheLink",
     "default_popup": "src/popup/popup.html"
   },
   "content_scripts": [
