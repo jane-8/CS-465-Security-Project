@@ -8,7 +8,8 @@ let activeFilter = "pending";
 let selectedRequestId = "";
 
 function getRequesterName(request) {
-  return request.demoPersonaName || request.parentName || "the person using the extension";
+  // Read the previous local queue field so existing demo requests remain understandable.
+  return request.demoPersonaName || request.userName || request.parentName || "the person using the extension";
 }
 
 function getSubject(request) {

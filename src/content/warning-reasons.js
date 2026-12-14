@@ -1,5 +1,5 @@
 (() => {
-  // Copy translates internal rule IDs into the short explanations shown to the parent.
+  // Copy translates internal rule IDs into short, plain-language explanations.
   const REASON_COPY = {
     "not using HTTPS": "This link does not use a secure web connection.",
     "contains login information": "This link contains extra sign-in details.",

@@ -128,7 +128,7 @@
     window.dispatchEvent(
       new CustomEvent("email-link-warning-demo-review", {
         detail: JSON.stringify({
-          parentName: reviewRequest.parentName,
+          userName: reviewRequest.userName,
           trustedPerson: reviewRequest.trustedPerson,
           createdAt: new Date().toISOString(),
           fields: selectedFields,
@@ -319,7 +319,7 @@
     }
 
     function showReviewPreview() {
-      // Let the parent review and deselect details before the local demo queue saves them.
+      // Let the user review and deselect details before the local demo queue saves them.
       const preview = document.createElement("section");
       preview.className = "email-link-warning-dialog";
       preview.setAttribute("role", "alertdialog");

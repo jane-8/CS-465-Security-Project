@@ -4,6 +4,8 @@ A small Chrome/Chromium Manifest V3 prototype that pauses before opening potenti
 
 ## Load it in Chrome
 
+**Currently only available in Developer mode**
+
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode**.
 3. Choose **Load unpacked** and select this project folder.
@@ -12,9 +14,14 @@ A small Chrome/Chromium Manifest V3 prototype that pauses before opening potenti
 
 ## Set up trusted help
 
-The setup page lets the person using the extension enter a name or preferred name to show in review requests, add one or more trusted reviewers, choose who to suggest first, choose which email details to share, and choose how a request is created. **Review details each time** is the default. **Use saved sharing choices** lets the parent save a request with one tap; the parent still decides whether to ask. Choose this mode together. In this local demo, requests appear in the portal on the same browser and do not notify anyone.
+The setup page lets the person using the extension enter a name or preferred name to show in review requests. This name will be seen by the trusted reviewers, who the user can also specify in the set up page. Trusted reviewers/individuals are people who the user feels comfortable sharing email contents to in order to verify if the contents of the email is actually vaild or not. Users have the choice on what share with these reviewers.
 
-Names, email addresses, and sharing preferences are stored in this browser using Chrome's local extension storage. **The prototype does not send email or contact the listed people.** The local fake inbox still uses its own made-up sender/contact examples for demo detection; trusted reviewers configured here are a separate setting.
+User can also set up people who they recgonize and what are "trusted email addresses". Links from those emails will still be checked, but will not be flagged with the reason that the sender is not in the list of trusted contacts.
+
+**Review details each time** is the default, meaning that each time the user requests a review, they will have the options to choose what they send to the reviewer.
+**Use saved sharing choices** lets the user send a request with one tap with the contents that are defined in the extension settings. The user still decides whether to ask and send a request or not.
+
+Users and trusted individuals are encouraged to set up this extension together.
 
 ## Try the extension on the local fake inbox
 
@@ -38,17 +45,38 @@ The local test page shows a small inbox with fictional messages. Chrome loads th
    ```
 
 6. In the same Chrome profile, open <http://127.0.0.1:8000/dev/test-page.html>.
-7. On first install, the extension opens setup. Enter the name or preferred name to show with requests, add a demo trusted person, and separately add the fake inbox senders you recognize: `hello@garden-club.example` and `morgan@example.test`. Choose which details to share and choose **Review details each time** or **Use saved sharing choices**. Recognizing a sender only removes the unfamiliar-sender clue; link checks still apply. In the fake inbox, **Demo person** defaults to **Use setup name**. Choose Alex or Jamie to add a simulated identity to that request; the name saved in extension setup remains unchanged. Requests from both simulated people appear in the same trusted person's portal. Select a message and click its link to see the extension's pause screen. In review-details mode, choose **Ask [name] to check**, then select which details to include. In one-tap mode, that button saves a request using the choices made during setup. Open **Trusted person's portal** from the inbox page (or visit <http://127.0.0.1:8000/dev/trusted-portal.html>) to review requests, add a suggestion, and mark them reviewed. The suggestion appears in a banner at the top of that specific email when the matching demo person opens it. You can dismiss the banner; it will appear again when you reopen the email. You can delete an individual request after confirming, or clear the whole demo queue. Both pages must be open in the same browser profile: they share this local demo browser storage. This does not notify anyone or verify who reviewed it. Nothing is sent to another person.
-8. The **Your package is delayed** message demonstrates an unfamiliar sender and an action request. The **Please review an account alert** example asks the reader to sign in and act quickly. **You're invited to the family picnic** comes from a known contact but has a mismatched link. **A bill needs your attention** asks for a payment. Other known-contact examples demonstrate URL mismatch, an IP address, embedded login information, shortened links, and redirect-style parameters. These links stay on the local test server. **Saturday's planting day** and **Lunch receipt** are benign examples using reserved `example.com` and `example.org` domains.
-9. When you're done, return to Terminal and press **Control+C** to stop the server.
 
-The current reason priority is: action request, urgent request, unknown sender, displayed/destination mismatch, external URL in a redirect-style parameter, embedded login information, IP address, internationalized domain, unexpected link type, known shortener, non-HTTPS link, then malformed or unreadable address. A single clue can trigger the pause screen, including lower-priority clues such as a shortener or HTTP link.
+7. Complete setup and try the fake inbox:
+   - On first install, enter the name to show with requests and add a demo trusted person.
+   - Add any recognized fake senders: `hello@garden-club.example` and `morgan@example.test`. Recognizing a sender removes only the unfamiliar-sender clue; link checks still apply.
+   - Choose which details to share and select **Review details each time** or **Use saved sharing choices**.
+   - In the inbox, **Demo person** defaults to **Use setup name**. Choose Alex or Jamie to simulate a different person for a request; this does not change the name saved in setup. Requests from both simulated people appear in the same portal.
+   - Select a message and click its link to see the pause screen. In review-details mode, choose **Ask [name] to check**, then select what to share. In one-tap mode, that button saves a request using the setup choices.
+   - Open **Trusted person's portal** from the inbox page or visit <http://127.0.0.1:8000/dev/trusted-portal.html>. There, review requests, add a suggestion, mark requests reviewed, or delete an individual request or the whole queue.
+   - A suggestion appears in a banner at the top of the matching email. Dismissing it hides it until that email is reopened.
+   - Keep the inbox and portal open in the same Chrome profile; they share local browser storage. Nothing is sent to another person, and the demo does not verify who reviewed a request.
+
+8. When you're done, return to Terminal and press **Control+C** to stop the server.
 
 The pause screen puts the email subject and a short message summary first. Expand **Why was this paused?** to see the reasons and the website address in the clicked link. This is the address the link opens first; a shortened link or redirect may continue to another site.
 
-The messages are made up, and the pretend suspicious links point only to the local server. The shortened-link clue is simulated with demo metadata; the page does not contact a shortening service. The redirect-style URL contains an `example.test` address in its query but the local server does not follow it. The review queue is stored in local browser storage for this site; it does not send requests externally. The trusted person's portal is a separate page, not a separate account or device. This tests the actual extension content scripts and Chrome storage, but not Gmail's page layout. In this fake inbox, a clicked link from an address not in **People I recognize** is flagged. Add the two sample addresses above to exercise the recognized-sender examples. The pause screen puts a short message summary and trusted person's name first, then lets the reader expand **Why was this paused?** to see the clues and link destination. These are prototype heuristics.
+## Disclaimers
 
-## What it checks
+In this local demo, requests appear in the portal on the same browser and do not notify anyone.
+
+Names, email addresses, and sharing preferences are stored in this browser using Chrome's local extension storage. **The prototype does not send email or contact the listed people.** The local fake inbox still uses its own made-up sender/contact examples for demo detection; trusted reviewers configured here are a separate setting.
+
+The messages are made up, and the pretend suspicious links point only to the local server. The shortened-link clue is simulated with demo metadata; the page does not contact a shortening service. The redirect-style URL contains an `example.test` address in its query but the local server does not follow it. The review queue is stored in local browser storage for this site; it does not send requests externally.
+
+The trusted person's portal is a separate page, not a separate account or device. This tests the actual extension content scripts and Chrome storage, but not Gmail's page layout. In this fake inbox, a clicked link from an address not in **People I recognize** is flagged. The pause screen puts a short message summary and trusted person's name first, then lets the reader expand **Why was this paused?** to see the clues and link destination. These are prototype heuristics.
+
+## Gmail and Outlook
+
+The extension supports gmail and outlook, but has not been testing against outlook emails (still in progress).
+
+This extension only supports the email link checking and pause pop up on gmail and outlook. The trusted individual portal is not suppored on gmail or outlook, only on the demo inbox.
+
+## What the extension checks
 
 - Links that do not use HTTPS.
 - Addresses with embedded username or password fields.
@@ -70,15 +98,6 @@ The current checks were compared with these security references:
 - [APWG Phishing Activity Trends Report, Q3 2026](https://docs.apwg.org/reports/apwg_trends_report_q3_2026.pdf), released December 8, 2026, reports a rise in phishing and continued use of urgent shipping lures. [APWG announcement](https://www.einpresswire.com/article/961253865/apwg-q3-2026-report-phishing-reaches-two-year-high)
 
 Based on that review, the prototype now flags explicit external URLs inside selected redirect-style parameters and recognizes a small list of common shortening services. These checks are deliberately low in the reason priority and never follow the link. The shortener list is incomplete and should not be treated as current threat intelligence.
-
-## Sharing modes
-
-The prototype supports two sharing modes:
-
-- **Review details each time:** the parent reviews and chooses which details to include for every request. This is the default.
-- **Use saved sharing choices:** the parent can save a request with one tap using the details selected during setup.
-
-The parent and trusted person should choose and revisit the mode together. Do not select a mode automatically based only on a dementia diagnosis or presumed stage. The one-tap mode in this prototype only saves to the local portal; it does not send a notification.
 
 ## Project files
 

@@ -30,7 +30,7 @@
     if (!trustedContact) return null;
 
     return {
-      parentName: extensionSettings.parentName,
+      userName: extensionSettings.userName,
       trustedPerson: trustedContact.name,
       trustedContactId: trustedContact.id,
       sender: emailContext.sender,

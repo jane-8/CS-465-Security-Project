@@ -21,15 +21,15 @@
       </div>
 
       <form id="setup-form">
-        <section class="setup-section" aria-labelledby="parent-name-title">
+        <section class="setup-section" aria-labelledby="user-name-title">
           <div class="section-heading">
-            <h2 id="parent-name-title">Your name</h2>
+            <h2 id="user-name-title">Your name</h2>
             <p>This name appears to your trusted person with a review request. You can use a first name or preferred name, or leave it blank.</p>
           </div>
           <div class="entry-fields">
             <label>
               <span>Name or preferred name</span>
-              <input id="parent-name" name="parent-name" autocomplete="name" maxlength="80" placeholder="For example, Alex">
+              <input id="user-name" name="user-name" autocomplete="name" maxlength="80" placeholder="For example, Alex">
             </label>
           </div>
         </section>
@@ -98,11 +98,11 @@
           </fieldset>
         </section>
 
-        <!-- The parent can choose what details are eligible to share with a review request. -->
+        <!-- Choose which details can be included in a review request. -->
         <section class="setup-section" aria-labelledby="sharing-title">
           <div class="section-heading">
             <h2 id="sharing-title">Details to include when asking for help</h2>
-            <p>These details are used when asking for help. In review-details mode, the parent can change them before saving each request.</p>
+            <p>These details are used when asking for help. In review-details mode, you can change them before saving each request.</p>
           </div>
 
           <div class="sharing-options">
@@ -132,13 +132,13 @@
         <section class="setup-section" aria-labelledby="share-mode-title">
           <div class="section-heading">
             <h2 id="share-mode-title">How should asking for help work?</h2>
-            <p>Choose this together. The parent always decides whether to ask for help.</p>
+            <p>Choose this together. You decide whether to ask for help.</p>
           </div>
 
           <div class="sharing-options">
             <label class="check-row">
               <input type="radio" name="share-mode" value="review" data-share-mode>
-              <span><strong>Review details each time</strong><small>The parent can choose which details to include before saving a request.</small></span>
+              <span><strong>Review details each time</strong><small>You can choose which details to include before saving a request.</small></span>
             </label>
             <label class="check-row">
               <input type="radio" name="share-mode" value="one-tap" data-share-mode>

@@ -1,6 +1,6 @@
 const { readSettings, writeSettings } = EmailLinkWarningSettings;
 const form = document.querySelector("#setup-form");
-const parentNameInput = document.querySelector("#parent-name");
+const userNameInput = document.querySelector("#user-name");
 const avatarOptions = document.querySelector("#avatar-options");
 const contactsList = document.querySelector("#contacts-list");
 const emptyContacts = document.querySelector("#empty-contacts");
@@ -247,7 +247,7 @@ form.addEventListener("submit", async (event) => {
     document.querySelector("[data-share-key]")?.focus();
     return;
   }
-  settings.parentName = parentNameInput.value.trim();
+  settings.userName = userNameInput.value.trim();
   settings.avatar = document.querySelector('[name="avatar"]:checked')?.value
     || EmailLinkWarningAvatars.DEFAULT_ID;
   settings = EmailLinkWarningSettings.normalizeSettings(settings);
@@ -269,7 +269,7 @@ async function loadSetup() {
     renderContacts();
     renderKnownSenders();
     renderAvatarChoices();
-    parentNameInput.value = settings.parentName;
+    userNameInput.value = settings.userName;
     document.querySelectorAll("[data-share-key]").forEach((input) => {
       input.checked = settings.shareDefaults[input.dataset.shareKey];
     });

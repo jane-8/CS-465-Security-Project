@@ -2,8 +2,8 @@
   const STORAGE_KEY = "emailLinkWarningSettings";
   // Keep conservative sharing defaults in one reusable object.
   const DEFAULT_SETTINGS = {
-    version: 5,
-    parentName: "",
+    version: 6,
+    userName: "",
     avatar: "bunny",
     trustedContacts: [],
     knownSenders: [],
@@ -21,6 +21,10 @@
   function normalizeSettings(value) {
     // Treat stored values as untrusted input and rebuild only the settings this app uses.
     const settings = value && typeof value === "object" ? value : {};
+    // Migrate the earlier local name field without losing the value already saved in Chrome.
+    const savedUserName = typeof settings.userName === "string"
+      ? settings.userName
+      : (typeof settings.parentName === "string" ? settings.parentName : "");
     const contacts = Array.isArray(settings.trustedContacts)
       ? settings.trustedContacts
           .filter((contact) => contact && typeof contact === "object")
@@ -47,10 +51,8 @@
       : {};
 
     return {
-      version: 5,
-      parentName: typeof settings.parentName === "string"
-        ? settings.parentName.trim().slice(0, 80)
-        : "",
+      version: 6,
+      userName: savedUserName.trim().slice(0, 80),
       avatar: globalThis.EmailLinkWarningAvatars
         ? globalThis.EmailLinkWarningAvatars.normalizeId(settings.avatar)
         : "bunny",
