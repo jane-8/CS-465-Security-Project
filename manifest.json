@@ -40,6 +40,8 @@
         "src/content/adapters/email-context.js",
         "src/content/link-rules.js",
         "src/content/email-rules.js",
+        "src/content/warning-reasons.js",
+        "src/content/message-prompts.js",
         "src/content/warning-ui.js",
         "src/content/scanner.js"
       ],

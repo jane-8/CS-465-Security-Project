@@ -81,6 +81,17 @@
     return null;
   }
 
+  function isVisibleEmailLink(anchor) {
+    // Gmail can keep hidden or accessibility-only copies of message links in its DOM.
+    if (!anchor.getClientRects().length || anchor.closest('[hidden], [aria-hidden="true"]')) {
+      return false;
+    }
+    const style = window.getComputedStyle(anchor);
+    return style.display !== "none" &&
+      style.visibility !== "hidden" &&
+      style.visibility !== "collapse";
+  }
+
   function attachClickHandler(anchor) {
     if (checkedLinks.has(anchor)) return;
     checkedLinks.add(anchor);
@@ -103,7 +114,7 @@
 
     const messageGroups = new Map();
     document.querySelectorAll("a[href]").forEach((anchor) => {
-      if (!anchor.isConnected || !anchor.href) return;
+      if (!anchor.isConnected || !anchor.href || !isVisibleEmailLink(anchor)) return;
       const emailContext = EmailLinkWarningEmailContext.getContext(anchor);
       if (!emailContext) return;
 

@@ -85,6 +85,7 @@ The parent and trusted person should choose and revisit the mode together. Do no
 - `manifest.json` declares extension permissions, supported page matches, the setup page, popup, and service worker.
 - `src/options/` contains the first-run setup page for trusted reviewers and sharing preferences.
 - `dev/trusted-portal.html` and `dev/trusted-portal.js` provide the trusted person's separate local demo page for reviewing and marking requests.
+- `dev/test-page.html` holds the fake inbox structure, and `dev/test-page.js` renders the fictional messages and handles demo interactions.
 - `dev/shared/demo-queue.js` stores the local demo review queue so the fake inbox and trusted person's portal can share requests in the same browser profile.
 - `src/shared/settings.js` defines and normalizes trusted reviewers, recognized sender addresses, and sharing preferences in Chrome local storage.
 - `src/content/adapters/demo-inbox.js` reads fake inbox message details into a common email-context shape.
@@ -93,8 +94,10 @@ The parent and trusted person should choose and revisit the mode together. Do no
 - `src/content/adapters/email-context.js` selects the adapter for the current page.
 - `src/content/email-rules.js` applies provider-independent sender and message-text clues to the common email-context shape.
 - `src/content/link-rules.js` contains link-structure clues, including the limited shortener list and explicit redirect-parameter check. The fake inbox uses a demo-only marker to safely simulate a shortened host while keeping the actual link local.
+- `src/content/warning-reasons.js` contains the plain-language reason explanations, guidance, and display priority.
+- `src/content/message-prompts.js` renders the avatar prompt and per-link controls inside supported email messages.
 - `src/content/scanner.js` checks links and watches for new or changed links on the page.
-- `src/content/warning-ui.js` displays the accessible pause screen and its choices.
+- `src/content/warning-ui.js` builds the accessible pause screen and trusted-person sharing flow.
 - `src/content/styles.css` styles the pause screen.
 - `src/background/service-worker.js` initializes settings and opens setup on first install.
 - `src/popup/` contains the toolbar popup for enabling or disabling warnings.

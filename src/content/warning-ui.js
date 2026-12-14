@@ -1,149 +1,5 @@
 (() => {
-  // Copy translates internal rule IDs into the short explanations shown to the parent.
-  const REASON_COPY = {
-    "not using HTTPS": "This link does not use a secure web connection.",
-    "contains login information": "This link contains extra sign-in details.",
-    "uses an internationalized domain name":
-      "The website address uses characters that can resemble other letters.",
-    "uses an IP address instead of a domain name":
-      "This link goes to a numeric web address.",
-    "displayed address does not match destination":
-      "The link text and the website address do not match.",
-    "link includes another website address":
-      "The link address includes another website address and may redirect there.",
-    "uses a known link shortener":
-      "This link uses a service that shortens web addresses.",
-    "displayed address is malformed":
-      "The address shown in the email could not be read clearly.",
-    "uses an unexpected link type":
-      "This link uses an unexpected type of address.",
-    "destination could not be read":
-      "The destination could not be read clearly.",
-    "sender is not a known contact":
-      "This sender isn't in your known contacts.",
-    "message asks you to take an action":
-      "The message asks you to take an action.",
-    "message asks you to act quickly": "The message asks you to act quickly.",
-  };
-  const REASON_INFO = {
-    "not using HTTPS":
-      "HTTPS is the secure connection indicator in a web address. Without it, information sent to the site may not be protected. HTTPS alone does not guarantee a site is trustworthy.",
-    "contains login information":
-      "This address has extra sign-in information before the website name, which can make the destination confusing.",
-    "uses an internationalized domain name":
-      "Some website names use letters from different alphabets. They can look similar to familiar letters while leading to a different site.",
-    "uses an IP address instead of a domain name":
-      "An IP address is a number that identifies a computer on the internet. It can be harder to recognize than a website name.",
-    "displayed address does not match destination":
-      "The address shown in the message and the website that opens are different.",
-    "link includes another website address":
-      "The link contains a URL parameter with another website's address. Some email tracking and security services use redirects legitimately. This check does not follow the link or confirm the final page.",
-    "uses a known link shortener":
-      "Short links can be legitimate, but their address does not show the final destination. This prototype recognizes only a small list of shortening services and does not expand or check the link. This clue alone does not mean the link is unsafe.",
-    "displayed address is malformed":
-      "The visible text looks like a website address, but it could not be read clearly.",
-    "uses an unexpected link type":
-      "This link does not use a standard web address, so the prototype cannot clearly explain where it goes.",
-    "destination could not be read":
-      "The extension could not read the link destination to check it.",
-    "sender is not a known contact":
-      "In this demo, this sender is not on the known-contact list. An unfamiliar sender is not necessarily unsafe.",
-    "message asks you to take an action":
-      "The message asks you to do something, such as check details. Requests can be normal, but may deserve a second look when the sender is unfamiliar.",
-    "message asks you to act quickly":
-      "Pressure to act quickly can make it harder to pause and check. Urgency alone does not prove a message is unsafe.",
-  };
-  const REASON_GUIDANCE = {
-    "not using HTTPS":
-      "The connection is not marked secure. Check with {trustedPerson} before entering details.",
-    "contains login information":
-      "Extra sign-in text can make the real website harder to recognize. You can ask for help checking it.",
-    "uses an internationalized domain name":
-      "Some letters may look familiar but lead to a different website. It may help to check with {trustedPerson}.",
-    "uses an IP address instead of a domain name":
-      "A number instead of a familiar website name can be hard to recognize. You can ask {trustedPerson} to check it.",
-    "displayed address does not match destination":
-      "The words shown and the website it opens are different. Check before opening it.",
-    "link includes another website address":
-      "This link may lead to another website. You can ask {trustedPerson} to check it.",
-    "uses a known link shortener":
-      "This short link hides its final destination. It may help to check before opening it.",
-    "displayed address is malformed":
-      "The address shown in the message is unclear. You can go back or ask for help checking it.",
-    "uses an unexpected link type":
-      "This is not a regular website address. You can go back and ask {trustedPerson}.",
-    "destination could not be read":
-      "I couldn't read this website address clearly. It may help to ask {trustedPerson}.",
-    "sender is not a known contact":
-      "It might be worth asking {trustedPerson} to check before you reply.",
-    "message asks you to take an action":
-      "The email asks you to do something. You can pause and check before acting.",
-    "message asks you to act quickly":
-      "You can take your time and check before responding.",
-  };
-  const REASON_PRIORITY = [
-    "message asks you to take an action",
-    "message asks you to act quickly",
-    "sender is not a known contact",
-    "displayed address does not match destination",
-    "link includes another website address",
-    "contains login information",
-    "uses an IP address instead of a domain name",
-    "uses an internationalized domain name",
-    "uses an unexpected link type",
-    "uses a known link shortener",
-    "not using HTTPS",
-    "displayed address is malformed",
-    "destination could not be read",
-  ];
-  let tooltipNumber = 0;
-
-  // Construct reason text with DOM APIs so email content is never interpreted as markup.
-  function createReasonContent(reasonCode, trustedPerson) {
-    const reasonRow = document.createElement("div");
-    reasonRow.className = "email-link-warning-reason-item";
-
-    const reasonCopy = document.createElement("div");
-    reasonCopy.className = "email-link-warning-reason-copy";
-    const text = document.createElement("span");
-    text.className = "email-link-warning-reason-text";
-    text.textContent = REASON_COPY[reasonCode] || reasonCode;
-    const guidance = document.createElement("p");
-    guidance.className = "email-link-warning-reason-guidance";
-    guidance.textContent = (
-      REASON_GUIDANCE[reasonCode] ||
-      "You can pause and ask {trustedPerson} to check."
-    ).replaceAll("{trustedPerson}", trustedPerson || "someone you trust");
-    reasonCopy.append(text, guidance);
-
-    const info = document.createElement("span");
-    info.className = "email-link-warning-info";
-
-    const tooltipId = `email-link-warning-tooltip-${++tooltipNumber}`;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "email-link-warning-info-button";
-    button.setAttribute("aria-label", `More information: ${text.textContent}`);
-    button.setAttribute("aria-describedby", tooltipId);
-
-    const icon = document.createElement("span");
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = "i";
-    button.append(icon);
-
-    const tooltip = document.createElement("span");
-    tooltip.id = tooltipId;
-    tooltip.className = "email-link-warning-tooltip";
-    tooltip.setAttribute("role", "tooltip");
-    tooltip.textContent =
-      REASON_INFO[reasonCode] ||
-      "This is one of the clues checked by the prototype. It does not prove that a message is unsafe.";
-
-    info.append(button, tooltip);
-    reasonRow.append(reasonCopy, info);
-    return reasonRow;
-  }
-
+  // Build the pause dialog and trusted-person sharing flow for the selected link.
   function createDestinationPreview(anchor) {
     const preview = document.createElement("section");
     preview.className = "email-link-warning-destination";
@@ -211,135 +67,6 @@
     return option;
   }
 
-  const messagePromptStates = new WeakMap();
-
-  function createAvatarNudge(anchor, onSelect, avatar) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `email-link-warning-avatar-nudge email-link-warning-avatar-nudge--${avatar.palette}`;
-    button.dataset.emailLinkWarningUi = "true";
-    button.dataset.avatarId = avatar.id;
-    button.setAttribute(
-      "aria-label",
-      `${avatar.name} says this link may need a closer look. Select to check it together.`,
-    );
-
-    const avatarImage = EmailLinkWarningAvatars.createAvatar(
-      avatar.id,
-      "email-link-warning-avatar-illustration",
-    );
-
-    const bubble = document.createElement("span");
-    bubble.className = "email-link-warning-avatar-bubble";
-    const message = document.createElement("span");
-    message.className = "email-link-warning-avatar-nudge-copy";
-    message.textContent = "Oh! This link may need a closer look.";
-    const action = document.createElement("span");
-    action.className = "email-link-warning-avatar-nudge-action";
-    action.textContent = "Let's check it together";
-    bubble.append(message, action);
-
-    button.append(avatarImage, bubble);
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      onSelect(anchor);
-    });
-
-    const linkBlock = anchor.closest("p") || anchor;
-    linkBlock.insertAdjacentElement("afterend", button);
-    return button;
-  }
-
-  function createMultipleLinksNotice(messageBody, source, avatar, linkCount) {
-    const notice = document.createElement("div");
-    notice.className = `email-link-warning-multiple-links email-link-warning-multiple-links--${avatar.palette}`;
-    notice.dataset.avatarId = avatar.id;
-    notice.dataset.emailLinkWarningUi = "true";
-    notice.setAttribute("role", "note");
-
-    const avatarImage = EmailLinkWarningAvatars.createAvatar(
-      avatar.id,
-      "email-link-warning-multiple-links-avatar",
-    );
-    avatarImage.setAttribute("aria-hidden", "true");
-
-    const bubble = document.createElement("p");
-    bubble.className = "email-link-warning-multiple-links-copy";
-    bubble.textContent = `Oh! This email has ${linkCount} links that may need a closer look. Select a warning below a link to learn why.`;
-    notice.append(avatarImage, bubble);
-
-    // Keep it at the start of the actual message text so it stays with that email when the demo reader switches messages.
-    if (source === "demo-inbox") {
-      const content = messageBody.querySelector(".message-body");
-      (content || messageBody).prepend(notice);
-    } else {
-      messageBody.prepend(notice);
-    }
-    return notice;
-  }
-
-  function createPerLinkWarning(anchor, avatar, onSelect) {
-    const button = document.createElement("button");
-    const linkLabel = (anchor.textContent || anchor.getAttribute("aria-label") || "this link")
-      .trim()
-      .replace(/\s+/g, " ")
-      .slice(0, 80) || "this link";
-    button.type = "button";
-    button.className = `email-link-warning-link-action email-link-warning-link-action--${avatar.palette}`;
-    button.dataset.emailLinkWarningUi = "true";
-    button.textContent = "Why check this link?";
-    button.setAttribute("aria-label", `Learn why ${linkLabel} may need a closer look`);
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      onSelect(anchor);
-    });
-    anchor.insertAdjacentElement("afterend", button);
-    return button;
-  }
-
-  function samePromptLinks(previousLinks, links) {
-    return previousLinks.length === links.length && previousLinks.every((previous, index) =>
-      previous.anchor === links[index] &&
-      previous.href === links[index].href &&
-      previous.text === links[index].textContent,
-    );
-  }
-
-  // Keep one prompt per email. Multiple links get a static avatar notice and a separate control under each link.
-  function renderMessageLinkPrompts(messageBody, source, flaggedLinks, avatarId, onSelect) {
-    if (!messageBody || !["demo-inbox", "gmail", "outlook"].includes(source)) return;
-    const avatar = EmailLinkWarningAvatars.list().find(
-      (item) => item.id === EmailLinkWarningAvatars.normalizeId(avatarId),
-    ) || EmailLinkWarningAvatars.list()[0];
-    const previous = messagePromptStates.get(messageBody);
-    if (
-      previous && previous.source === source && previous.avatarId === avatar.id &&
-      samePromptLinks(previous.links, flaggedLinks)
-    ) return;
-
-    previous?.nodes.forEach((node) => node.remove());
-    const nodes = [];
-    if (flaggedLinks.length === 1) {
-      nodes.push(createAvatarNudge(flaggedLinks[0], onSelect, avatar));
-    } else if (flaggedLinks.length > 1) {
-      nodes.push(createMultipleLinksNotice(messageBody, source, avatar, flaggedLinks.length));
-      flaggedLinks.forEach((anchor) => nodes.push(createPerLinkWarning(anchor, avatar, onSelect)));
-    }
-
-    messagePromptStates.set(messageBody, {
-      source,
-      avatarId: avatar.id,
-      links: flaggedLinks.map((anchor) => ({
-        anchor,
-        href: anchor.href,
-        text: anchor.textContent,
-      })),
-      nodes,
-    });
-  }
-
   // Show the warning and help prompt beside the chosen avatar in the pause screen.
   function createAvatarMessage(
     anchor,
@@ -389,7 +116,7 @@
       [
         "reasons",
         "Reasons for concern",
-        reasons.map((code) => REASON_COPY[code] || code).join("\n"),
+        reasons.map((code) => EmailLinkWarningReasons.getCopy(code)).join("\n"),
       ],
     ];
   }
@@ -435,15 +162,7 @@
       );
     };
 
-    // Present clues in the product's chosen order rather than rule-discovery order.
-    const orderedReasons = [...new Set(reasons)].sort((a, b) => {
-      const priorityA = REASON_PRIORITY.indexOf(a);
-      const priorityB = REASON_PRIORITY.indexOf(b);
-      return (
-        (priorityA === -1 ? REASON_PRIORITY.length : priorityA) -
-        (priorityB === -1 ? REASON_PRIORITY.length : priorityB)
-      );
-    });
+    const orderedReasons = EmailLinkWarningReasons.orderReasons(reasons);
 
     const overlay = document.createElement("div");
     overlay.className = "email-link-warning-overlay";
@@ -495,7 +214,7 @@
     const reasonList = document.createElement("ul");
     orderedReasons.forEach((item) => {
       const listItem = document.createElement("li");
-      listItem.append(createReasonContent(item, trustedPersonName));
+      listItem.append(EmailLinkWarningReasons.createReasonContent(item, trustedPersonName));
       reasonList.append(listItem);
     });
     moreDetails.append(
@@ -809,5 +528,8 @@
     (askTrustedPerson || goBack).focus({ preventScroll: true });
   }
 
-  window.EmailLinkWarningUI = { renderMessageLinkPrompts, showPauseScreen };
+  window.EmailLinkWarningUI = {
+    renderMessageLinkPrompts: EmailLinkWarningMessagePrompts.renderMessageLinkPrompts,
+    showPauseScreen,
+  };
 })();
