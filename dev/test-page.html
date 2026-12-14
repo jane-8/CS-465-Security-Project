@@ -383,6 +383,11 @@
           <span class="message-subject">A bill needs your attention</span>
           <span class="message-preview">Please review a payment request…</span>
         </button>
+        <button type="button" data-message="two-links" aria-current="false">
+          <span class="message-sender">Morgan Lee</span>
+          <span class="message-subject">Two links from the picnic</span>
+          <span class="message-preview">Here are the details and photos…</span>
+        </button>
       </section>
 
       <article class="message-reader" aria-live="polite" data-demo-email data-sender-email="updates@northstar-parcel.example">
@@ -575,6 +580,20 @@
             text: "Review payment details",
             href: "http://127.0.0.1:8000/?demo=utility-payment"
           }
+        },
+        "two-links": {
+          subject: "Two links from the picnic",
+          sender: "Morgan Lee <morgan@example.test>",
+          senderEmail: "morgan@example.test",
+          paragraphs: [
+            "Hi,",
+            "Here are the picnic details and the photos I mentioned.",
+            "Morgan"
+          ],
+          links: [
+            { text: "Open the picnic details", href: "http://127.0.0.1:8000/?demo=picnic-details" },
+            { text: "View the picnic photos", href: "http://127.0.0.1:8000/?demo=picnic-photos" }
+          ]
         }
       };
 
@@ -668,20 +687,21 @@
           body.append(paragraph);
         });
 
-        if (message.link) {
+        const messageLinks = message.links || (message.link ? [message.link] : []);
+        messageLinks.forEach((linkDetails) => {
           const paragraph = document.createElement("p");
           const link = document.createElement("a");
           link.className = "demo-link";
-          link.href = message.link.href;
+          link.href = linkDetails.href;
           link.target = "_blank";
           link.rel = "noopener";
-          if (message.link.demoShortenerHost) {
-            link.dataset.demoShortenerHost = message.link.demoShortenerHost;
+          if (linkDetails.demoShortenerHost) {
+            link.dataset.demoShortenerHost = linkDetails.demoShortenerHost;
           }
-          link.textContent = message.link.text;
+          link.textContent = linkDetails.text;
           paragraph.append(link);
           body.append(paragraph);
-        }
+        });
 
         document.querySelectorAll("[data-message]").forEach((button) => {
           button.setAttribute("aria-current", String(button.dataset.message === id));

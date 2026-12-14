@@ -26,6 +26,13 @@
     return body.closest(MESSAGE_ROOT_SELECTOR) || body;
   }
 
+  function getMessageText(body) {
+    // Exclude extension-inserted controls so rescans never classify their labels as email content.
+    const copy = body.cloneNode(true);
+    copy.querySelectorAll("[data-email-link-warning-ui]").forEach((element) => element.remove());
+    return normalizeText(copy.textContent);
+  }
+
   function getSenderDetails(messageRoot) {
     const senderElements = [...messageRoot.querySelectorAll("[email]")];
     const senderElement = senderElements.find((element) =>
@@ -69,7 +76,7 @@
     if (!body) return null;
 
     const messageRoot = getMessageRoot(body);
-    const messageText = normalizeText(body.innerText || body.textContent);
+    const messageText = getMessageText(body);
     if (!messageText) return null;
 
     const { sender, senderEmail } = getSenderDetails(messageRoot);

@@ -8,6 +8,15 @@
   function getReasons(anchor, emailContext) {
     // Combine provider-independent email clues with URL clues for this link.
     if (!emailContext) return [];
+    let linkProtocol = "";
+    try {
+      linkProtocol = new URL(anchor.href).protocol.toLowerCase();
+    } catch {
+      // Let the URL rules report unreadable destinations as a concern.
+    }
+    // Email addresses and phone actions are not web destinations, so email-level clues do not apply.
+    if (linkProtocol === "mailto:" || linkProtocol === "tel:") return [];
+
     const emailReasons = EmailLinkWarningEmailRules.getReasons(emailContext, extensionSettings);
     return [...emailReasons, ...EmailLinkWarningLinkRules.getReasons(anchor)];
   }
@@ -63,28 +72,16 @@
     );
   }
 
-  function inspect(anchor) {
-    if (!anchor.isConnected || !anchor.href) return;
-    if (!enabled) return;
-
-    const emailContext = EmailLinkWarningEmailContext.getContext(anchor);
-    const reasons = getReasons(anchor, emailContext);
-    if (reasons.length === 0) return;
-
-    // The fake inbox, Gmail, and Outlook show the prompt beside flagged links in message bodies.
-    if (
-      emailContext.source === "demo-inbox" ||
-      emailContext.source === "gmail" ||
-      emailContext.source === "outlook"
-    ) {
-      EmailLinkWarningUI.addEmailAvatarNudge(
-        anchor,
-        () => showPauseScreenForLink(anchor),
-        extensionSettings.avatar,
-        emailContext.source,
-      );
+  function getMessageBody(anchor, source) {
+    if (source === "demo-inbox") return anchor.closest("[data-demo-email]");
+    if (source === "gmail") return anchor.closest(".a3s");
+    if (source === "outlook") {
+      return anchor.closest('[role="document"], [aria-label="Message body"]');
     }
+    return null;
+  }
 
+  function attachClickHandler(anchor) {
     if (checkedLinks.has(anchor)) return;
     checkedLinks.add(anchor);
 
@@ -100,9 +97,38 @@
   }
 
   function scan() {
-    // Recheck anchors after provider UI changes, but install at most one handler per anchor.
+    // Group each visible message's flagged links so multi-link warnings can stay message-specific.
     scanQueued = false;
-    document.querySelectorAll("a[href]").forEach(inspect);
+    if (!enabled) return;
+
+    const messageGroups = new Map();
+    document.querySelectorAll("a[href]").forEach((anchor) => {
+      if (!anchor.isConnected || !anchor.href) return;
+      const emailContext = EmailLinkWarningEmailContext.getContext(anchor);
+      if (!emailContext) return;
+
+      const reasons = getReasons(anchor, emailContext);
+      if (reasons.length > 0) attachClickHandler(anchor);
+
+      const messageBody = getMessageBody(anchor, emailContext.source);
+      if (!messageBody) return;
+      let group = messageGroups.get(messageBody);
+      if (!group) {
+        group = { source: emailContext.source, flaggedLinks: [] };
+        messageGroups.set(messageBody, group);
+      }
+      if (reasons.length > 0) group.flaggedLinks.push(anchor);
+    });
+
+    messageGroups.forEach(({ source, flaggedLinks }, messageBody) => {
+      EmailLinkWarningUI.renderMessageLinkPrompts(
+        messageBody,
+        source,
+        flaggedLinks,
+        extensionSettings.avatar,
+        (anchor) => showPauseScreenForLink(anchor),
+      );
+    });
   }
 
   function queueScan() {

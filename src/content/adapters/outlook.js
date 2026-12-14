@@ -13,6 +13,13 @@
     return Boolean(element?.getClientRects().length);
   }
 
+  function getMessageText(body) {
+    // Ignore extension UI so its warning copy does not become part of the next scan's email text.
+    const copy = body.cloneNode(true);
+    copy.querySelectorAll("[data-email-link-warning-ui]").forEach((element) => element.remove());
+    return normalizeText(copy.textContent);
+  }
+
   function getVisibleMain() {
     return [...document.querySelectorAll(MAIN_SELECTOR)].find(isVisible) || null;
   }
@@ -83,7 +90,7 @@
     const body = getMessageBody(anchor, main);
     if (!body) return null;
 
-    const messageText = normalizeText(body.innerText || body.textContent);
+    const messageText = getMessageText(body);
     if (!messageText) return null;
 
     const messageContainer = getMessageContainer(body);

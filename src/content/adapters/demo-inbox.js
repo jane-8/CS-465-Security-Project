@@ -6,7 +6,10 @@
     if (!message) return null;
 
     const senderEmail = (message.dataset.senderEmail || "").trim();
-    const messageText = (message.querySelector(".message-body")?.textContent || "")
+    const body = message.querySelector(".message-body");
+    const bodyCopy = body?.cloneNode(true);
+    bodyCopy?.querySelectorAll("[data-email-link-warning-ui]").forEach((element) => element.remove());
+    const messageText = (bodyCopy?.textContent || "")
       .replace(/\s+/g, " ")
       .trim();
 

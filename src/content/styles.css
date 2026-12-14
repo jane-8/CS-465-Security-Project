@@ -166,6 +166,70 @@
   font-weight: 700;
 }
 
+/* A non-interactive avatar note sits at the top when an email has several flagged links. */
+.email-link-warning-multiple-links {
+  --nudge-border: #df9fb4;
+  --nudge-background: #fff0f4;
+  --nudge-text: #512b3b;
+  --nudge-accent: #99415f;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 10px 14px 10px 8px;
+  border: 1px solid var(--nudge-border);
+  border-radius: 15px;
+  background: var(--nudge-background);
+  color: var(--nudge-text);
+  font: 500 16px/1.45 Arial, sans-serif;
+}
+
+.email-link-warning-multiple-links-avatar {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 62px;
+  overflow: visible;
+  animation: email-link-warning-avatar-hop 700ms ease-out 1;
+}
+
+.email-link-warning-multiple-links-copy {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+/* Each control immediately follows its own link and opens that link's explanation. */
+.email-link-warning-link-action {
+  --nudge-border: #df9fb4;
+  --nudge-background: #fff0f4;
+  --nudge-accent: #99415f;
+  --nudge-hover-border: #ce7896;
+  --nudge-hover-background: #ffe5ed;
+  --nudge-focus: #8e5268;
+  display: block;
+  width: fit-content;
+  max-width: min(100%, 320px);
+  margin: 8px 0 14px;
+  padding: 8px 13px;
+  border: 1px solid var(--nudge-border);
+  border-radius: 999px;
+  background: var(--nudge-background);
+  color: var(--nudge-accent);
+  font: 700 14px/1.35 Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.email-link-warning-link-action:hover {
+  border-color: var(--nudge-hover-border);
+  background: var(--nudge-hover-background);
+}
+
+.email-link-warning-link-action:focus-visible {
+  outline: 3px solid var(--nudge-focus);
+  outline-offset: 3px;
+}
+
 .email-link-warning-companion {
   display: flex;
   align-items: flex-end;
@@ -525,7 +589,29 @@
   --nudge-focus: #276c66;
 }
 
+.email-link-warning-multiple-links--teal,
+.email-link-warning-link-action--teal {
+  --nudge-border: #8bc9c1;
+  --nudge-background: #e8f7f4;
+  --nudge-text: #244f4c;
+  --nudge-accent: #276c66;
+  --nudge-hover-border: #5a9f97;
+  --nudge-hover-background: #d8f0eb;
+  --nudge-focus: #276c66;
+}
+
 .email-link-warning-avatar-nudge--lavender {
+  --nudge-border: #c0aedb;
+  --nudge-background: #f3effa;
+  --nudge-text: #493d5d;
+  --nudge-accent: #725791;
+  --nudge-hover-border: #967db7;
+  --nudge-hover-background: #e9e0f4;
+  --nudge-focus: #654b87;
+}
+
+.email-link-warning-multiple-links--lavender,
+.email-link-warning-link-action--lavender {
   --nudge-border: #c0aedb;
   --nudge-background: #f3effa;
   --nudge-text: #493d5d;
@@ -545,6 +631,17 @@
   --nudge-focus: #315f87;
 }
 
+.email-link-warning-multiple-links--blue,
+.email-link-warning-link-action--blue {
+  --nudge-border: #9dc4e5;
+  --nudge-background: #eef6fd;
+  --nudge-text: #2d4e6a;
+  --nudge-accent: #356b96;
+  --nudge-hover-border: #6d9fcc;
+  --nudge-hover-background: #deedfa;
+  --nudge-focus: #315f87;
+}
+
 .email-link-warning-avatar-nudge--sunshine {
   --nudge-border: #dfc36e;
   --nudge-background: #fff8e3;
@@ -555,7 +652,29 @@
   --nudge-focus: #76590f;
 }
 
+.email-link-warning-multiple-links--sunshine,
+.email-link-warning-link-action--sunshine {
+  --nudge-border: #dfc36e;
+  --nudge-background: #fff8e3;
+  --nudge-text: #5d4b1f;
+  --nudge-accent: #856515;
+  --nudge-hover-border: #c19b34;
+  --nudge-hover-background: #fff0c2;
+  --nudge-focus: #76590f;
+}
+
 .email-link-warning-avatar-nudge--ocean {
+  --nudge-border: #8bcbd4;
+  --nudge-background: #eaf8fa;
+  --nudge-text: #254f5b;
+  --nudge-accent: #287487;
+  --nudge-hover-border: #589eaa;
+  --nudge-hover-background: #d9f0f3;
+  --nudge-focus: #236b7d;
+}
+
+.email-link-warning-multiple-links--ocean,
+.email-link-warning-link-action--ocean {
   --nudge-border: #8bcbd4;
   --nudge-background: #eaf8fa;
   --nudge-text: #254f5b;
