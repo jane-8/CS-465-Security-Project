@@ -67,7 +67,7 @@
     return normalizeText(subject?.textContent) || "Subject not available";
   }
 
-  function getContext(anchor) {
+  function getContext(anchor, scanCache) {
     // A link outside the visible message body (for example, Gmail's navigation) is out of scope.
     const main = getVisibleMain();
     if (!main || !main.contains(anchor)) return null;
@@ -75,30 +75,38 @@
     const body = getMessageBody(anchor, main);
     if (!body) return null;
 
-    const messageRoot = getMessageRoot(body);
-    const messageText = getMessageText(body);
-    if (!messageText) return null;
+    let messageContext = scanCache?.get(body);
+    if (!messageContext) {
+      const messageRoot = getMessageRoot(body);
+      const messageText = getMessageText(body);
+      if (!messageText) return null;
 
-    const { sender, senderEmail } = getSenderDetails(messageRoot);
-    const messageId = normalizeText(
-      messageRoot.getAttribute("data-legacy-message-id") ||
-      messageRoot.getAttribute("data-message-id"),
-    );
-    const threadRoot = messageRoot.closest("[data-legacy-thread-id], [data-thread-perm-id]");
-    const threadId = normalizeText(
-      threadRoot?.getAttribute("data-legacy-thread-id") ||
-      threadRoot?.getAttribute("data-thread-perm-id"),
-    );
+      const { sender, senderEmail } = getSenderDetails(messageRoot);
+      const messageId = normalizeText(
+        messageRoot.getAttribute("data-legacy-message-id") ||
+        messageRoot.getAttribute("data-message-id"),
+      );
+      const threadRoot = messageRoot.closest("[data-legacy-thread-id], [data-thread-perm-id]");
+      const threadId = normalizeText(
+        threadRoot?.getAttribute("data-legacy-thread-id") ||
+        threadRoot?.getAttribute("data-thread-perm-id"),
+      );
+
+      messageContext = {
+        source: "gmail",
+        messageId,
+        threadId,
+        sender,
+        senderEmail,
+        subject: getSubject(main),
+        bodyText: messageText,
+        excerpt: messageText.slice(0, 240),
+      };
+      scanCache?.set(body, messageContext);
+    }
 
     return {
-      source: "gmail",
-      messageId,
-      threadId,
-      sender,
-      senderEmail,
-      subject: getSubject(main),
-      bodyText: messageText,
-      excerpt: messageText.slice(0, 240),
+      ...messageContext,
       linkText: normalizeText(anchor.innerText || anchor.textContent),
       linkDestination: anchor.href,
     };

@@ -92,7 +92,7 @@ The parent and trusted person should choose and revisit the mode together. Do no
 - `src/content/adapters/gmail.js` reads the currently open Gmail message containing a clicked link into that same shape. It uses Gmail's rendered page and does not read the whole inbox or call the Gmail API.
 - `src/content/adapters/outlook.js` reads the currently open Outlook on the web message containing a clicked link into the same shape. It uses Outlook's rendered page and does not read the whole inbox or call a Microsoft API.
 - `src/content/adapters/email-context.js` selects the adapter for the current page.
-- `src/content/email-rules.js` applies provider-independent sender and message-text clues to the common email-context shape.
+- `src/content/email-rules.js` applies provider-independent sender, action, sensitive-information, urgency, and account/payment wording clues to the common email-context shape.
 - `src/content/link-rules.js` contains link-structure clues, including the limited shortener list and explicit redirect-parameter check. The fake inbox uses a demo-only marker to safely simulate a shortened host while keeping the actual link local.
 - `src/content/warning-reasons.js` contains the plain-language reason explanations, guidance, and display priority.
 - `src/content/message-prompts.js` renders the avatar prompt and per-link controls inside supported email messages.

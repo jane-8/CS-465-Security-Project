@@ -21,9 +21,14 @@
       "The destination could not be read clearly.",
     "sender is not a known contact":
       "This sender isn't in your known contacts.",
+    "message asks for sensitive information":
+      "The message asks you to enter or share sign-in or personal information.",
+    "message asks you to take action about an account or payment":
+      "The message asks you to act on an account or payment.",
     "message asks you to take an action":
       "The message asks you to take an action.",
-    "message asks you to act quickly": "The message asks you to act quickly.",
+    "message asks you to act quickly":
+      "The message puts pressure on you to act soon or warns what may happen if you wait.",
   };
   const REASON_INFO = {
     "not using HTTPS":
@@ -48,10 +53,14 @@
       "The extension could not read the link destination to check it.",
     "sender is not a known contact":
       "In this demo, this sender is not on the known-contact list. An unfamiliar sender is not necessarily unsafe.",
+    "message asks for sensitive information":
+      "Passwords, sign-in codes, and financial or identity details can give someone access to accounts. This clue looks for a request near those details, but it cannot tell whether the request is legitimate.",
+    "message asks you to take action about an account or payment":
+      "A sign-in, account, or payment request can be legitimate. Check through a website or phone number you already trust instead of using the email link.",
     "message asks you to take an action":
       "The message asks you to do something, such as check details. Requests can be normal, but may deserve a second look when the sender is unfamiliar.",
     "message asks you to act quickly":
-      "Pressure to act quickly can make it harder to pause and check. Urgency alone does not prove a message is unsafe.",
+      "A deadline or warning about what might happen can pressure people to act quickly. It does not prove a message is unsafe.",
   };
   const REASON_GUIDANCE = {
     "not using HTTPS":
@@ -76,14 +85,20 @@
       "I couldn't read this website address clearly. It may help to ask {trustedPerson}.",
     "sender is not a known contact":
       "It might be worth asking {trustedPerson} to check before you reply.",
+    "message asks for sensitive information":
+      "Pause before entering or sending these details. Ask {trustedPerson} to check it with you.",
+    "message asks you to take action about an account or payment":
+      "Pause before signing in or paying. You can ask {trustedPerson} to check it with you.",
     "message asks you to take an action":
       "The email asks you to do something. You can pause and check before acting.",
     "message asks you to act quickly":
-      "You can take your time and check before responding.",
+      "You can take your time. Ask {trustedPerson} to check before responding.",
   };
   const REASON_PRIORITY = [
-    "message asks you to take an action",
+    "message asks for sensitive information",
+    "message asks you to take action about an account or payment",
     "message asks you to act quickly",
+    "message asks you to take an action",
     "sender is not a known contact",
     "displayed address does not match destination",
     "link includes another website address",

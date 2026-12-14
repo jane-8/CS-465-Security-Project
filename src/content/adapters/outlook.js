@@ -82,7 +82,7 @@
     return normalizeText(subject?.textContent) || "Subject not available";
   }
 
-  function getContext(anchor) {
+  function getContext(anchor, scanCache) {
     // Only inspect a link when it belongs to the visible, currently opened message.
     const main = getVisibleMain();
     if (!main || !main.contains(anchor)) return null;
@@ -90,21 +90,29 @@
     const body = getMessageBody(anchor, main);
     if (!body) return null;
 
-    const messageText = getMessageText(body);
-    if (!messageText) return null;
+    let messageContext = scanCache?.get(body);
+    if (!messageContext) {
+      const messageText = getMessageText(body);
+      if (!messageText) return null;
 
-    const messageContainer = getMessageContainer(body);
-    const { sender, senderEmail } = getSenderDetails(messageContainer, body);
+      const messageContainer = getMessageContainer(body);
+      const { sender, senderEmail } = getSenderDetails(messageContainer, body);
+
+      messageContext = {
+        source: "outlook",
+        messageId: normalizeText(messageContainer?.getAttribute("data-itemid")),
+        threadId: normalizeText(messageContainer?.getAttribute("data-conversation-id")),
+        sender,
+        senderEmail,
+        subject: getSubject(messageContainer, body),
+        bodyText: messageText,
+        excerpt: messageText.slice(0, 240),
+      };
+      scanCache?.set(body, messageContext);
+    }
 
     return {
-      source: "outlook",
-      messageId: normalizeText(messageContainer?.getAttribute("data-itemid")),
-      threadId: normalizeText(messageContainer?.getAttribute("data-conversation-id")),
-      sender,
-      senderEmail,
-      subject: getSubject(messageContainer, body),
-      bodyText: messageText,
-      excerpt: messageText.slice(0, 240),
+      ...messageContext,
       linkText: normalizeText(anchor.innerText || anchor.textContent),
       linkDestination: anchor.href,
     };

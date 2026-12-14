@@ -130,6 +130,21 @@ const messages = {
       href: "http://127.0.0.1:8000/?demo=account-alert"
     }
   },
+  "credential-request": {
+    subject: "Unusual sign-in attempt",
+    sender: "Pine Valley Account Center <alerts@pine-valley-account.example>",
+    senderEmail: "alerts@pine-valley-account.example",
+    paragraphs: [
+      "Hello,",
+      "We noticed an unusual sign-in attempt for your account. Please sign in using the link and enter your password and six-digit security code.",
+      "Your account will be suspended if you do not complete this immediately.",
+      "Pine Valley Account Center"
+    ],
+    link: {
+      text: "Review the account alert",
+      href: "http://127.0.0.1:8000/?demo=credential-request"
+    }
+  },
   "family-invitation": {
     subject: "You're invited to the family picnic",
     sender: "Morgan Lee <morgan@example.test>",

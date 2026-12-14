@@ -108,14 +108,15 @@
   }
 
   function scan() {
-    // Group each visible message's flagged links so multi-link warnings can stay message-specific.
+    // Reuse shared email details within this scan; a new scan gets a fresh cache after DOM changes.
     scanQueued = false;
     if (!enabled) return;
 
     const messageGroups = new Map();
+    const messageContextCache = new Map();
     document.querySelectorAll("a[href]").forEach((anchor) => {
       if (!anchor.isConnected || !anchor.href || !isVisibleEmailLink(anchor)) return;
-      const emailContext = EmailLinkWarningEmailContext.getContext(anchor);
+      const emailContext = EmailLinkWarningEmailContext.getContext(anchor, messageContextCache);
       if (!emailContext) return;
 
       const reasons = getReasons(anchor, emailContext);

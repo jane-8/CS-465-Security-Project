@@ -116,7 +116,9 @@
       [
         "reasons",
         "Reasons for concern",
-        reasons.map((code) => EmailLinkWarningReasons.getCopy(code)).join("\n"),
+        EmailLinkWarningReasons.orderReasons(reasons)
+          .map((code) => EmailLinkWarningReasons.getCopy(code))
+          .join("\n"),
       ],
     ];
   }
